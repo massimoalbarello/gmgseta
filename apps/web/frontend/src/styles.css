@@ -422,13 +422,8 @@ html:has(.cover-view[open]) {
   max-width: 57ch;
   margin-top: clamp(14px, 2.2svh, 26px);
 }
-.enquiry-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 24px;
+.bespoke-message .text-link {
   margin-top: 6px;
-}
-.enquiry-links .text-link {
   gap: 12px;
 }
 .bespoke-message p + p,
@@ -459,7 +454,6 @@ html:has(.cover-view[open]) {
   justify-self: center;
   text-align: center;
 }
-.bespoke:not(:has(.project)) .enquiry-links,
 .bespoke:not(:has(.project)) .bespoke-copy .eyebrow {
   justify-content: center;
 }
@@ -1275,11 +1269,8 @@ footer {
   .bespoke-message > p {
     margin-top: 12px;
   }
-  .enquiry-links {
-    gap: 0 14px;
+  .bespoke-message .text-link {
     margin-top: 0;
-  }
-  .enquiry-links .text-link {
     gap: 5px;
   }
   .project {

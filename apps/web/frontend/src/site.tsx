@@ -6,11 +6,12 @@ import { Collection } from './collection';
 import { Craft } from './craft';
 import { Boutique, Projects, Studio } from './editorial';
 
+const orderEmail = 'miriam@gmgseta.com';
 const management = [
   {
     name: 'Miriam Faverio',
     brand: 'GMG Seta',
-    email: 'miriam@gmgseta.com',
+    email: orderEmail,
     phone: '+39 335 710 0267',
   },
   {
@@ -230,14 +231,10 @@ export function Site({
               <p>{bespoke?.text ?? c.bespokeCopy}</p>
               {!bespoke && <p>{c.capacity}</p>}
               <p>{c.enquiries}</p>
-              <div className="enquiry-links">
-                {management.map(({ email }) => (
-                  <a key={email} className="text-link" href={`mailto:${email}`}>
-                    <span>{email}</span>
-                    <span aria-hidden="true">↗</span>
-                  </a>
-                ))}
-              </div>
+              <a className="text-link" href={`mailto:${orderEmail}`}>
+                <span>{orderEmail}</span>
+                <span aria-hidden="true">↗</span>
+              </a>
             </div>
           </div>
           <div className="personalized">

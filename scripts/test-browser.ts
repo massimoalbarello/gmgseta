@@ -7,6 +7,15 @@ import { startIsolatedApp } from './isolated-app';
 import { testConnections } from './test-connections';
 
 async function checkPublicPage(page: Page) {
+  const orders = page.locator('#su-misura a[href^="mailto:"]');
+  assert.equal(await orders.count(), 1);
+  assert.equal(await orders.getAttribute('href'), 'mailto:miriam@gmgseta.com');
+  assert.ok(await orders.getByText('miriam@gmgseta.com', { exact: true }).isVisible());
+  const stylist = page.locator('a[href="mailto:stylist@gmgseta.com"]');
+  assert.equal(await stylist.count(), 1);
+  assert.ok(
+    await page.locator('footer address').filter({ has: stylist }).getByText('INTRECCI').isVisible(),
+  );
   const profiles = {
     Facebook: 'https://www.facebook.com/intreccietrame',
     Instagram: 'https://www.instagram.com/g.m.g.seta_intrecci/',
@@ -203,13 +212,6 @@ try {
   await checkPublicPage(page);
   await page.getByRole('navigation').getByRole('link', { name: 'Per le aziende' }).click();
   await page.waitForURL(/#su-misura$/);
-  assert.equal(
-    await page
-      .locator('#su-misura')
-      .getByRole('link', { name: 'stylist@gmgseta.com' })
-      .getAttribute('href'),
-    'mailto:stylist@gmgseta.com',
-  );
   await page.getByRole('heading', { name: 'Sciarpe personalizzate' }).waitFor();
   for (const email of ['stylist', 'miriam', 'info']) {
     const address = `${email}@gmgseta.com`;
