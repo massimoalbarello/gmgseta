@@ -72,6 +72,13 @@ try {
   await page.getByRole('button', { name: 'Full view', pressed: true }).waitFor();
   await tabs.last().click();
   await page.getByRole('tabpanel').getByText('Two sides, two colourways.').waitFor();
+  await page.getByRole('heading', { name: 'The print archive' }).waitFor();
+  await page.getByRole('button', { name: /The finished scarf/ }).click();
+  await page.getByRole('img', { name: 'The finished scarf' }).waitFor();
+  await page
+    .getByRole('region', { name: 'The boutique' })
+    .getByRole('link', { name: 'Get directions' })
+    .waitFor();
   const products = page.getByRole('button', { name: /^Explore / });
   assert.deepEqual(
     await products
@@ -91,7 +98,14 @@ try {
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'hidden' });
   }
-  await page.evaluate(() => Promise.all(Array.from(document.images, (img) => img.decode())));
+  await page.evaluate(() =>
+    Promise.all(
+      Array.from(document.images, (img) => {
+        img.loading = 'eager';
+        return img.decode();
+      }),
+    ),
+  );
   await page.setViewportSize(mobile);
   await page.getByRole('button', { name: 'Open menu' }).click();
   await checkPublicPage(page);

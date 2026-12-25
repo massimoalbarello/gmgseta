@@ -3,6 +3,7 @@ import type { SQL } from 'bun';
 import { OWNER_USER_ID } from 'context-assets/lib/auth/owner-registration.ts';
 import type { AssetsService } from 'context-assets/services/assets/service.ts';
 import type { Photo } from '../../../../shared/photos';
+import { readEditorialOriginal } from './editorial.ts';
 
 export interface PhotoRepositoryContract {
   original(name: Photo): Promise<Blob | null>;
@@ -33,7 +34,7 @@ export class PhotoRepository implements PhotoRepositoryContract {
       return original.blob;
     }
     const file = Bun.file(join(this.source, `${name}.jpg`));
-    return (await file.exists()) ? file : null;
+    return (await file.exists()) ? file : readEditorialOriginal(name);
   }
   async store({ name, bytes }: { name: string; bytes: Uint8Array }) {
     const ownerId = await this.owner();

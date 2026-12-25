@@ -49,7 +49,7 @@ Ask the connected client to upload the file with a descriptive name. Context Use
 
 Use a JPEG, PNG or WebP up to 10 MiB and 20 megapixels. The server converts it to JPEG. Use `list_collections` and `query_collection` to find existing group IDs and positions before publishing.
 
-The site imports original JPEGs from `/app/data/assets/` on Nibrun. Approving a client also imports any remaining referenced originals into the owner's library. For local preview, place originals in the ignored `apps/web/data/assets/` directory. Back up the entire `data` directory together, including the SQLite database, object store and private authentication secret in `gmg-photos/`.
+The site imports original JPEGs from `/app/data/assets/` on Nibrun. The seven additional editorial originals come from the existing GMG Seta website on first use if absent from the volume. The importer verifies their sizes and SHA-256 digests before storing them in Context Use. Approving a client also imports any remaining referenced originals into the owner's library. For local preview, place originals in the ignored `apps/web/data/assets/` directory. Back up the entire `data` directory together, including the SQLite database, object store and private authentication secret in `gmg-photos/`.
 
 ## Edit the site
 

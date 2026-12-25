@@ -1,3 +1,4 @@
+import { editorial } from './editorial';
 import { products } from './products';
 
 export const heroPhoto = 'silk-detail';
@@ -7,9 +8,12 @@ export const details = [
   { id: 'print', tab: 'tabPrint', photo: 'craft-double-face-original', size: 2560 },
 ] as const;
 
-// Seed identifiers also bound the local JPEGs eligible for import.
+// Seed identifiers also bound the JPEGs eligible for import.
 export const originalPhotos = [
   heroPhoto,
+  ...Object.values(editorial)
+    .flat()
+    .map((p) => p.photo),
   ...details.map((detail) => detail.photo),
   ...products.map((product) => product.photo),
 ] as const;

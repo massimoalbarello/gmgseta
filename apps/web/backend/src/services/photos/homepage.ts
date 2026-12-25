@@ -59,8 +59,8 @@ function fields({
   section: Section;
 }) {
   return {
-    role: roles[section][0]!,
-    ...(section === 'hero' ? {} : { order: String((index + 1) * step) }),
+    role: picture.role ?? roles[section][0]!,
+    ...(section === 'hero' ? {} : { order: String(picture.order ?? (index + 1) * step) }),
     ...(picture.groupId ? { 'group-id': picture.groupId } : {}),
     'title-it': picture.title.it,
     'title-en': picture.title.en,

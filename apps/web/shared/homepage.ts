@@ -1,4 +1,5 @@
 import { copy, type Language } from './content';
+import { editorial } from './editorial';
 import { details, heroPhoto } from './photos';
 import { products } from './products';
 
@@ -30,18 +31,24 @@ export const originals = {
       text: { it: copy.it.heroImageLabel, en: copy.en.heroImageLabel },
     },
   ],
-  craft: details.map(({ photo, id }) => ({
-    photo,
-    title: { it: copy.it[`${id}Title`], en: copy.en[`${id}Title`] },
-    text: { it: copy.it[`${id}Copy`], en: copy.en[`${id}Copy`] },
-  })),
-  bespoke: [],
-  gallery: products.map(({ photo, title, story }) => ({
-    photo,
-    groupId: photo,
-    title: { it: title, en: title },
-    text: story,
-  })),
+  craft: [
+    ...details.map(({ photo, id }) => ({
+      photo,
+      title: { it: copy.it[`${id}Title`], en: copy.en[`${id}Title`] },
+      text: { it: copy.it[`${id}Copy`], en: copy.en[`${id}Copy`] },
+    })),
+    ...editorial.studio,
+  ],
+  bespoke: [...editorial.project],
+  gallery: [
+    ...products.map(({ photo, title, story }) => ({
+      photo,
+      groupId: photo,
+      title: { it: title, en: title },
+      text: story,
+    })),
+    ...editorial.boutique,
+  ],
 } satisfies Record<Section, Picture[]>;
 
 export function displays({ homepage, name }: { homepage: Homepage; name: string }) {
