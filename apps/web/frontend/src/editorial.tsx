@@ -1,16 +1,32 @@
-import { type KeyboardEvent, useRef, useState } from 'react';
+import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { copy, type Language } from '../../shared/content';
 import type { Picture } from '../../shared/homepage';
 import { photoUrl } from '../../shared/photos';
 import { groupPictures } from './scarves';
 
 type Props = { language: Language; pictures: Picture[] };
+const visibleShare = 0.45;
+
 export function Studio({ language, pictures }: Props) {
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [visible, setVisible] = useState(false);
   const selected = pictures[index] ?? pictures[0];
   const count = pictures.length;
   const c = copy[language];
+  useEffect(() => {
+    if (!count || !track.current) {
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible((entry?.intersectionRatio ?? 0) >= visibleShare),
+      { threshold: visibleShare },
+    );
+    observer.observe(track.current);
+    return () => observer.disconnect();
+  }, [count]);
+
   if (!selected) {
     return null;
   }
@@ -27,18 +43,29 @@ export function Studio({ language, pictures }: Props) {
     });
   }
 
+  function browse(direction: number) {
+    setPaused(true);
+    step(direction);
+  }
+
   function navigate(event: KeyboardEvent<HTMLButtonElement>) {
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
-      step(event.key === 'ArrowLeft' ? -1 : 1);
+      browse(event.key === 'ArrowLeft' ? -1 : 1);
     }
   }
 
   return (
-    <figure className="studio" aria-label={c.navCraft}>
+    <figure className="studio" data-visible={visible} aria-label={c.navCraft}>
       <div
         className="studio-track"
         ref={track}
+        onPointerDown={() => setPaused(true)}
+        onWheel={(event) => {
+          if (event.deltaX) {
+            setPaused(true);
+          }
+        }}
         onScroll={({ currentTarget }) => {
           const { scrollLeft, clientWidth } = currentTarget;
           if (clientWidth) {
@@ -57,13 +84,30 @@ export function Studio({ language, pictures }: Props) {
           />
         ))}
       </div>
+      {count > 1 && visible && !paused && (
+        <div
+          key={selected.photo}
+          className="studio-progress"
+          aria-hidden="true"
+          onAnimationEnd={() => step(1)}
+        />
+      )}
       <figcaption>
         {count > 1 && (
           <div className="studio-controls">
             <button
               type="button"
+              className="studio-play"
+              aria-label={paused ? c.playGallery : c.pauseGallery}
+              onClick={() => setPaused(!paused)}
+            >
+              <span aria-hidden="true">{paused ? '▶' : 'Ⅱ'}</span>
+            </button>
+            <button
+              type="button"
               aria-label={c.previousPhoto}
-              onClick={() => step(-1)}
+              onClick={() => browse(-1)}
+              onFocus={() => setPaused(true)}
               onKeyDown={navigate}
             >
               ←
@@ -74,16 +118,19 @@ export function Studio({ language, pictures }: Props) {
             <button
               type="button"
               aria-label={c.nextPhoto}
-              onClick={() => step(1)}
+              onClick={() => browse(1)}
+              onFocus={() => setPaused(true)}
               onKeyDown={navigate}
             >
               →
             </button>
           </div>
         )}
-        <div aria-live="polite" aria-atomic="true">
-          <h3>{selected.title[language]}</h3>
-          <p>{selected.text[language]}</p>
+        <div aria-live={paused ? 'polite' : 'off'} aria-atomic="true">
+          <div key={selected.photo} className="studio-caption">
+            <h3>{selected.title[language]}</h3>
+            <p>{selected.text[language]}</p>
+          </div>
         </div>
       </figcaption>
     </figure>
