@@ -833,6 +833,9 @@ html:has(.cover-view[open]) {
     opacity 0.5s;
 }
 .product-picture > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   position: absolute;
   bottom: 14px;
   right: 17px;

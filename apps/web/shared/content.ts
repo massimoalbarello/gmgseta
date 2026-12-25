@@ -33,7 +33,7 @@ export const copy = {
     collectionTitle: ['La collezione', 'INTRECCI'],
     collectionCopy:
       'La boutique GMG è uno spazio dedicato agli accessori INTRECCI: foulard, sciarpe, bandeau e parei, espressione della creatività e della tradizione tessile comasca.',
-    viewScarf: 'SCOPRI IL FOULARD ↗',
+    viewScarf: 'SCOPRI IL FOULARD',
     bespokeEyebrow: 'Per le aziende',
     bespokeTitle: ['Produzione per', 'i brand di moda'],
     playGallery: 'Avvia la galleria',
@@ -127,7 +127,7 @@ export const copy = {
     collectionTitle: ['The INTRECCI', 'collection.'],
     collectionCopy:
       'The GMG boutique is a space dedicated to INTRECCI accessories: scarves, foulards, bandeaux and pareos, expressing creativity and the textile tradition of Como.',
-    viewScarf: 'EXPLORE THE SCARF ↗',
+    viewScarf: 'EXPLORE THE SCARF',
     bespokeEyebrow: 'For brands',
     bespokeTitle: ['Production for', 'fashion brands'],
     playGallery: 'Play slideshow',
