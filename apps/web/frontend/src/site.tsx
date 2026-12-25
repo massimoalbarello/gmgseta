@@ -26,15 +26,11 @@ function Header({
         GMG SETA<span>COMO · ITALIA</span>
       </a>
       <nav className="section-links" aria-label={c.mainNav}>
-        <div>
-          <a href="#su-misura">{c.navBespoke}</a>
-          <a href="#dettagli">{c.navCraft}</a>
-          {hasCollection && <a href="#creazioni">{c.navCollection}</a>}
-        </div>
-        <div>
-          {hasBoutique && <a href="#boutique">{c.navBoutique}</a>}
-          <a href="#contatti">{c.navContact}</a>
-        </div>
+        <a href="#su-misura">{c.navBespoke}</a>
+        <a href="#dettagli">{c.navCraft}</a>
+        {hasCollection && <a href="#creazioni">{c.navCollection}</a>}
+        {hasBoutique && <a href="#boutique">{c.navBoutique}</a>}
+        <a href="#contatti">{c.navContact}</a>
       </nav>
       <fieldset className="languages" aria-label="Lingua / Language">
         <button
