@@ -848,7 +848,7 @@ html:has(.cover-view[open]) {
   margin-top: 24px;
 }
 .dialog-copy dl {
-  margin: 28px 0;
+  margin: 28px 0 0;
 }
 .spec-row {
   display: flex;
@@ -864,10 +864,6 @@ html:has(.cover-view[open]) {
 .spec-row dd {
   margin: 0;
   text-align: right;
-}
-.dialog-copy .text-link {
-  width: 100%;
-  font-size: 10px;
 }
 .products {
   row-gap: 54px;
@@ -984,14 +980,6 @@ html:has(.cover-view[open]) {
 .boutique figcaption {
   padding: 60px 0 60px var(--gutter);
 }
-.boutique .shop-link {
-  display: inline-block;
-  margin-top: 12px;
-  max-width: 45ch;
-  color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
 .boutique h2 {
   max-width: 14ch;
 }
@@ -1001,8 +989,7 @@ footer {
   padding: clamp(70px, 8vw, 130px) var(--gutter) 26px;
   isolation: isolate;
 }
-.footer-top,
-.footer-bottom {
+.footer-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1044,11 +1031,6 @@ footer {
   font-size: 10px;
   letter-spacing: 0.1em;
   color: var(--muted);
-}
-.footer-bottom a {
-  font: italic 20px var(--serif);
-  letter-spacing: -0.02em;
-  color: var(--accent);
 }
 footer .threads {
   width: 60%;
@@ -1351,7 +1333,7 @@ footer .threads {
     font-size: 34px;
   }
   .dialog-copy dl {
-    margin: 18px 0;
+    margin: 18px 0 0;
   }
   #product-dialog {
     padding: 45px 22px 28px;
@@ -1380,9 +1362,6 @@ footer .threads {
   }
   .footer-bottom {
     margin-top: 40px;
-  }
-  .footer-bottom a {
-    font-size: 16px;
   }
   footer .threads {
     width: 95%;

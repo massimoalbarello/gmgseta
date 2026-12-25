@@ -33,7 +33,6 @@ export const copy = {
     collectionTitle: ['La collezione', 'INTRECCI'],
     collectionCopy:
       'GMG BOUTIQUE, uno spazio dedicato agli accessori INTRECCI: foulard, sciarpe, bandeau e parei, espressione della creatività e della tradizione tessile comasca.',
-    onlineShop: 'Tutti i prodotti sono disponibili anche nella sezione SHOP del sito.',
     viewScarf: 'SCOPRI IL FOULARD ↗',
     bespokeEyebrow: 'Per le aziende',
     bespokeCopy:
@@ -51,7 +50,6 @@ export const copy = {
     nextPhoto: 'Foto successiva',
     close: 'Chiudi',
     expandCover: 'Mostra la foto intera',
-    viewOriginal: 'Vedi il prodotto originale',
     hemAlt: 'Orlo, punti della cucitura e angolo del foulard Hot Air Balloons',
     material: 'Materia',
     size: 'Misura',
@@ -126,7 +124,6 @@ export const copy = {
     collectionTitle: ['The INTRECCI', 'collection.'],
     collectionCopy:
       'GMG BOUTIQUE, a space dedicated to INTRECCI accessories: scarves, foulards, bandeaux and pareos, expressing creativity and the textile tradition of Como.',
-    onlineShop: 'All products are also available in the SHOP section of the website.',
     viewScarf: 'EXPLORE THE SCARF ↗',
     bespokeEyebrow: 'For brands',
     bespokeCopy:
@@ -144,7 +141,6 @@ export const copy = {
     nextPhoto: 'Next photo',
     close: 'Close',
     expandCover: 'View full photograph',
-    viewOriginal: 'View the original product',
     hemAlt: 'Hem, stitches and finished corner of the Hot Air Balloons scarf',
     material: 'Material',
     size: 'Dimensions',

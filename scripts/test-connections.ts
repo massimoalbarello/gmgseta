@@ -239,7 +239,8 @@ async function checkGrouping({
   await dialog.getByRole('heading', { name: 'Silk waves' }).waitFor();
   await dialog.getByText('Como silk').waitFor();
   assert.equal(await dialog.locator('img').getAttribute('src'), '/assets/unused-shot.jpg');
-  assert.equal(await dialog.getByRole('link').getAttribute('href'), scarf.url);
+  assert.equal(await dialog.getByRole('link').count(), 0);
+  await dialog.getByText(scarf.size, { exact: true }).waitFor();
   await page.keyboard.press('ArrowLeft');
   await dialog.getByRole('heading', { name: scarf.title }).waitFor();
   await page.keyboard.press('Escape');

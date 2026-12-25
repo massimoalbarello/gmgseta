@@ -296,10 +296,7 @@ export function Site({
             ↑
           </a>
         </div>
-        <div className="footer-bottom">
-          <span>© GMG Seta srl</span>
-          <a href="https://www.gmgseta.com/">www.gmgseta.com</a>
-        </div>
+        <p className="footer-bottom">© GMG Seta srl</p>
       </footer>
     </>
   );

@@ -23,7 +23,7 @@ The first MCP client approval prepares four collections with the original photog
 
 Create a separate Page for each translation. Write a short H1 and one paragraph of up to 280 characters. Use `update_resource_collections` to place the Page in its collection with `role` set to `intro` and `language` set to `it` or `en`. The site selects the first eligible Page for each section and language by order. The public response exposes the title and plain text excerpt. It omits raw Markdown, links, later paragraphs, private identifiers and revision history. Keep private notes in separate Pages.
 
-To edit, read the current Page and use its revision number with `update_knowledge_page`. For Page writes, obtain `guide_version` from `read_hypermedia_curation_guide`. Changes to a placed Page are public. Removing it reveals the next matching Page or the built-in copy. Navigation, contact details, shop links and interface labels stay in Git.
+To edit, read the current Page and use its revision number with `update_knowledge_page`. For Page writes, obtain `guide_version` from `read_hypermedia_curation_guide`. Changes to a placed Page are public. Removing it reveals the next matching Page or the built-in copy. Navigation, contact details, directions and interface labels stay in Git.
 
 ### Photography
 
@@ -49,14 +49,14 @@ Ask the connected client to upload the file with a descriptive name. Context Use
 
 Use a JPEG, PNG or WebP up to 10 MiB and 20 megapixels. The server converts it to JPEG. Use `list_collections` and `query_collection` to find existing group IDs and positions before publishing.
 
-The site imports original JPEGs from `/app/data/assets/` on Nibrun. The seven additional editorial originals come from the existing GMG Seta website on first use if absent from the volume. The importer verifies their sizes and SHA-256 digests before storing them in Context Use. Approving a client also imports any remaining referenced originals into the owner's library. For local preview, place originals in the ignored `apps/web/data/assets/` directory. Back up the entire `data` directory together, including the SQLite database, object store and private authentication secret in `gmg-photos/`.
+Context Use stores the published photos on the persistent Nibrun volume. For a fresh installation, supply the original JPEGs as `/app/data/assets/<photo-id>.jpg` or restore the complete data backup. Missing originals are never fetched from another server. Approving a client also imports any remaining referenced originals into the owner's library. For local preview, place originals in the ignored `apps/web/data/assets/` directory. Back up the entire `data` directory together, including the SQLite database, object store and private authentication secret in `gmg-photos/`.
 
 ## Edit the site
 
 | Change | Source |
 | --- | --- |
 | Interface labels, fallback copy and initial craft descriptions | [content.ts](apps/web/shared/content.ts) |
-| Original scarf IDs, initial stories, sizes and shop links | [products.ts](apps/web/shared/products.ts) |
+| Original scarf IDs, initial stories and sizes | [products.ts](apps/web/shared/products.ts) |
 | Original photo IDs and public URLs | [photos.ts](apps/web/shared/photos.ts) |
 | Landing page, navigation and contacts | [site.tsx](apps/web/frontend/src/site.tsx) |
 | Atelier, bespoke projects and boutique | [editorial.tsx](apps/web/frontend/src/editorial.tsx) |
