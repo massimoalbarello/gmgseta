@@ -1,7 +1,6 @@
 export const products = [
   {
     title: 'Burgundy Blossom',
-    url: 'https://www.gmgseta.com/prodotto/foulard-burgundy-blossom/',
     photo: 'collection-blossom',
     size: '90 × 90 cm',
     material: 'silk',
@@ -15,7 +14,6 @@ export const products = [
   },
   {
     title: 'Blue Flora Waves',
-    url: 'https://www.gmgseta.com/prodotto/scarf-foulard-blue-flora-waves/',
     photo: 'collection-blue',
     size: '90 × 90 cm',
     material: 'silk',
@@ -29,7 +27,6 @@ export const products = [
   },
   {
     title: 'Chocolate Pop Art',
-    url: 'https://www.gmgseta.com/prodotto/scarf-foulard-chocolate-pop-art/',
     photo: 'collection-pop',
     size: '90 × 90 cm',
     material: 'silk',
@@ -43,7 +40,6 @@ export const products = [
   },
   {
     title: 'Paisley',
-    url: 'https://www.gmgseta.com/prodotto/foulard-paisley-scarf-print-silk-twill/',
     photo: 'collection-paisley',
     size: '90 × 90 cm',
     material: 'silk',
@@ -57,7 +53,6 @@ export const products = [
   },
   {
     title: 'Portals',
-    url: 'https://www.gmgseta.com/prodotto/scarf-maxi-foulard-portals/',
     photo: 'collection-portals',
     size: '140 × 140 cm',
     material: 'woolSilk',
@@ -71,7 +66,6 @@ export const products = [
   },
   {
     title: 'Cathedral',
-    url: 'https://www.gmgseta.com/prodotto/scarf-maxi-foulard-cathedral/',
     photo: 'collection-cathedral',
     size: '140 × 140 cm',
     material: 'woolSilk',
@@ -85,7 +79,6 @@ export const products = [
   },
   {
     title: 'Circle Time',
-    url: 'https://www.gmgseta.com/prodotto/scarf-maxi-foulard-circle-time/',
     photo: 'collection-circle',
     size: '140 × 140 cm',
     material: 'woolSilk',
@@ -99,7 +92,6 @@ export const products = [
   },
   {
     title: 'Marble',
-    url: 'https://www.gmgseta.com/prodotto/scarf-maxi-foulard-marbre/',
     photo: 'collection-marble',
     size: '140 × 140 cm',
     material: 'modalSilkLurex',
@@ -113,7 +105,6 @@ export const products = [
   },
   {
     title: 'Persian Carpet',
-    url: 'https://www.gmgseta.com/prodotto/scarf-maxi-foulard-persian-carpet/',
     photo: 'collection-persian',
     size: '140 × 140 cm',
     material: 'modalSilkLurex',

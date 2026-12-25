@@ -80,20 +80,14 @@ export function ScarfDialog({
             <p className="photo-story">{picture.text[language]}</p>
           </div>
           {product && (
-            <>
-              <dl>
-                {specs.map(([label, value]) => (
-                  <div key={label} className="spec-row">
-                    <dt>{label}</dt>
-                    <dd>{value}</dd>
-                  </div>
-                ))}
-              </dl>
-              <a className="text-link" href={product.url} target="_blank" rel="noopener">
-                <span>{c.viewOriginal}</span>
-                <span aria-hidden="true">↗</span>
-              </a>
-            </>
+            <dl>
+              {specs.map(([label, value]) => (
+                <div key={label} className="spec-row">
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
           )}
         </div>
       </div>

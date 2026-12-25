@@ -7,6 +7,19 @@ import { startIsolatedApp } from './isolated-app';
 import { testConnections } from './test-connections';
 
 async function checkPublicPage(page: Page) {
+  const offsite = await page.locator('a[href]').evaluateAll((anchors) =>
+    anchors
+      .map((anchor) => new URL(anchor.getAttribute('href')!, location.href))
+      .filter(
+        (url) => url.origin !== location.origin && !['mailto:', 'tel:'].includes(url.protocol),
+      )
+      .map((url) => url.hostname),
+  );
+  assert.ok(
+    offsite.every((host) => host === 'goo.gl'),
+    'Only directions should leave the site',
+  );
+
   assert.equal(
     await page.locator('a[href*="/admin"], form[action*="/admin"], [formaction*="/admin"]').count(),
     0,
@@ -128,10 +141,8 @@ try {
     await product.click();
     const dialog = page.getByRole('dialog', { name: title });
     await dialog.waitFor();
-    assert.match(
-      (await dialog.getByRole('link').getAttribute('href')) ?? '',
-      /^https:\/\/www\.gmgseta\.com\/prodotto\//,
-    );
+    assert.equal(await dialog.getByRole('link').count(), 0);
+    await dialog.getByText('Made in Italy', { exact: true }).waitFor();
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'hidden' });
   }

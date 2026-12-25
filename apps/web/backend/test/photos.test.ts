@@ -72,3 +72,26 @@ test('only zero-filled owner photos recover from a matching original', async () 
     await rm(dataFolder, { recursive: true, force: true });
   }
 });
+
+test('a missing editorial photo stays unavailable until a local original is supplied', async () => {
+  const dataFolder = await mkdtemp(join(tmpdir(), 'gmg-editorial-'));
+  const db = await openPhotoDatabase(dataFolder);
+  try {
+    const repository = new PhotoRepository({
+      db,
+      assets: new PhotoAssets({
+        assets: new AssetsRepository(db),
+        storage: createLocalStorage({ dataFolder }),
+      }),
+      source: dataFolder,
+    });
+    const name = 'atelier-disegno';
+    expect(await repository.original(name)).toBeNull();
+    const bytes = new Uint8Array(sampleJpeg());
+    await Bun.write(join(dataFolder, `${name}.jpg`), bytes);
+    expect(await (await repository.original(name))?.bytes()).toEqual(bytes);
+  } finally {
+    await db.close();
+    await rm(dataFolder, { recursive: true, force: true });
+  }
+});
