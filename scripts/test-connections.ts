@@ -32,7 +32,14 @@ async function registerOwner({ page, origin, setupCode }: Check) {
   assert.equal(setup.status(), forbidden);
   assert.equal((await page.request.get(`${origin}/api/mcp/clients`)).status(), unauthorized);
   await page.goto(`${origin}/admin`);
+  await page.getByLabel('Setup code').fill('too-short');
+  await page.getByRole('button', { name: 'Create passkey' }).click();
+  await page
+    .getByRole('alert')
+    .filter({ hasText: /at least 32 characters/ })
+    .waitFor();
   await page.getByLabel('Setup code').fill(setupCode);
+  await page.getByRole('alert').waitFor({ state: 'hidden' });
   await page.getByRole('button', { name: 'Create passkey' }).click();
   await page.getByText('No clients connected yet.').waitFor();
   await page.getByRole('button', { name: 'Sign out' }).click();

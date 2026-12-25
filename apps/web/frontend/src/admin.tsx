@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-query';
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { minimumSetupLength } from '../../shared/admin';
 import {
   clientOptions,
   dashboardOptions,
@@ -93,7 +94,7 @@ function Login({ setup }: { setup: boolean }) {
       <h1>{setup ? 'Set up admin access' : 'Admin sign-in'}</h1>
       <p>
         {setup
-          ? 'Use the one-time setup code from the server settings to register the first passkey.'
+          ? `Copy the full value of ADMIN_SETUP_CODE from the app’s Nibrun settings. It must contain at least ${minimumSetupLength} characters.`
           : 'Use your passkey to manage MCP connections to the website library.'}
       </p>
       <form
@@ -112,7 +113,12 @@ function Login({ setup }: { setup: boolean }) {
                   autoComplete="off"
                   required
                   value={field.state.value}
-                  onChange={(event) => field.handleChange(event.target.value)}
+                  onChange={(event) => {
+                    if (login.isError) {
+                      login.reset();
+                    }
+                    field.handleChange(event.target.value);
+                  }}
                 />
               </label>
             )}

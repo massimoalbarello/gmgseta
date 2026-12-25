@@ -2,6 +2,7 @@ import type { ContextUseApi } from '@context-use/context-use/client';
 import { treaty } from '@elysiajs/eden';
 import { startAuthentication, startRegistration } from '@simplewebauthn/browser';
 import { queryOptions } from '@tanstack/react-query';
+import { minimumSetupLength } from '../../../shared/admin';
 
 const api = () => treaty<ContextUseApi>(window.location.origin).api;
 
@@ -68,9 +69,21 @@ async function auth<T>({
     cache: 'no-store',
   });
   if (!response.ok) {
+    const unavailable = 503;
+    const forbidden = 403;
+    if (code && response.status === unavailable) {
+      throw new Error(
+        `Admin setup is unavailable. Check that ADMIN_SETUP_CODE is set in Nibrun with at least ${minimumSetupLength} characters.`,
+      );
+    }
+    if (code && response.status === forbidden && !body) {
+      throw new Error(
+        'That code didn’t match. Copy the full value of ADMIN_SETUP_CODE from Nibrun and try again.',
+      );
+    }
     throw new Error(
       code
-        ? 'Check your setup code and try again.'
+        ? 'Passkey registration failed. Reload the page and try again.'
         : 'Request failed. Sign in again or restart the connection.',
     );
   }
@@ -79,6 +92,9 @@ async function auth<T>({
 
 export async function signIn(code?: string) {
   if (code !== undefined) {
+    if (code.length < minimumSetupLength) {
+      throw new Error(`The setup code must be at least ${minimumSetupLength} characters long.`);
+    }
     const optionsJSON = await auth<Parameters<typeof startRegistration>[0]['optionsJSON']>({
       path: 'passkey/generate-register-options?name=GMG%20Seta',
       code,

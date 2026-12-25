@@ -47,11 +47,11 @@ test('standalone binary embeds both languages and reopens its external photo lib
       }
     }
     const notFound = 404;
-    const forbidden = 403;
+    const unavailable = 503;
     expect((await app.request({ path: '/api/photos' })).status).toBe(notFound);
     expect(
       (await app.request({ path: '/api/auth/passkey/generate-register-options' })).status,
-    ).toBe(forbidden);
+    ).toBe(unavailable);
     await app.stop();
     await rm(join(dataFolder, 'assets'), { recursive: true });
     await using restarted = await startBinary(config);
