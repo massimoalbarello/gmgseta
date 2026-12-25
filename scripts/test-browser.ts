@@ -98,6 +98,18 @@ try {
   await checkNavigation(page);
   await page.screenshot({ path: 'artifacts/desktop.png' });
   await checkCover(page);
+  await page.getByRole('heading', { name: 'Soluzioni tessili su misura' }).waitFor();
+  await page.getByRole('navigation').getByRole('link', { name: 'Per le aziende' }).click();
+  await page.waitForURL(/#su-misura$/);
+  assert.ok(
+    await page.locator('#su-misura').evaluate((section) =>
+      Array.from(section.children).every((child) => {
+        const { top, bottom } = child.getBoundingClientRect();
+        return top >= 0 && bottom <= innerHeight;
+      }),
+    ),
+    'The production offer and project steps fit together in the desktop viewport',
+  );
   await page.getByRole('button', { name: 'EN', exact: true }).click();
   await page.waitForURL(/lang=en/);
   await page.reload();
@@ -121,7 +133,9 @@ try {
   await page.getByRole('tabpanel').getByText('Two sides, two colourways.').waitFor();
   await page.getByRole('heading', { name: 'Personalized Scarves' }).waitFor();
   await page.getByText('Planning a wedding', { exact: false }).waitFor();
+  await page.getByRole('heading', { name: 'Custom Textile Solutions' }).waitFor();
   const studio = page.getByRole('figure', { name: 'About us' });
+  assert.equal(await studio.getByRole('button', { name: 'Pause slideshow' }).count(), 0);
   await studio.getByRole('heading', { name: 'At the design table' }).waitFor();
   const next = studio.getByRole('button', { name: 'Next photo' });
   await next.click();

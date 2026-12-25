@@ -216,8 +216,8 @@ export function Site({
               <h2 id="bespoke-title">
                 {bespoke?.title ?? (
                   <>
-                    Custom Textile
-                    <br /> <em>Solutions</em>
+                    {c.bespokeTitle[0]}
+                    <br /> <em>{c.bespokeTitle[1]}</em>
                   </>
                 )}
               </h2>
@@ -237,10 +237,8 @@ export function Site({
             </div>
           </div>
           <div className="personalized">
-            <div>
-              <h3>{c.personalizedTitle}</h3>
-              <p>{c.occasions}</p>
-            </div>
+            <h3>{c.personalizedTitle}</h3>
+            <p>{c.occasions}</p>
             <p>{c.personalizedCopy}</p>
           </div>
           <Projects language={language} pictures={homepage.bespoke} />

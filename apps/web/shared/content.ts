@@ -35,6 +35,9 @@ export const copy = {
       'GMG BOUTIQUE, uno spazio dedicato agli accessori INTRECCI: foulard, sciarpe, bandeau e parei, espressione della creatività e della tradizione tessile comasca.',
     viewScarf: 'SCOPRI IL FOULARD ↗',
     bespokeEyebrow: 'Per le aziende',
+    bespokeTitle: ['Soluzioni tessili', 'su misura'],
+    playGallery: 'Avvia la galleria',
+    pauseGallery: 'Metti in pausa la galleria',
     bespokeCopy:
       'La GMG Seta affianca brand e aziende nella progettazione e produzione di accessori tessili personalizzati, foulards, sciarpe e altri complementi. Un servizio B2B completo, interamente Made in Italy.',
     capacity:
@@ -126,6 +129,9 @@ export const copy = {
       'GMG BOUTIQUE, a space dedicated to INTRECCI accessories: scarves, foulards, bandeaux and pareos, expressing creativity and the textile tradition of Como.',
     viewScarf: 'EXPLORE THE SCARF ↗',
     bespokeEyebrow: 'For brands',
+    bespokeTitle: ['Custom Textile', 'Solutions'],
+    playGallery: 'Play slideshow',
+    pauseGallery: 'Pause slideshow',
     bespokeCopy:
       'GMG Seta supports brands and companies in the development and production of custom textile accessories, including scarves, foulards, bandeaux, ties, and sarongs. We offer a B2B service—covering everything from design to manufacturing—with every detail proudly "Made in Italy."',
     capacity:
