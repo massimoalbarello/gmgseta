@@ -23,9 +23,9 @@ test('standalone binary embeds both languages and reopens its external photo lib
       revision: process.env.BUILD_REVISION ?? 'local',
     });
     const home = await (await app.request({ path: '/' })).text();
-    expect(home).toContain('Il filo della');
+    expect(home).toContain('progettazione e produzione di accessori tessili personalizzati');
     const english = await (await app.request({ path: '/?lang=en' })).text();
-    expect(english).toContain('A thread of');
+    expect(english).toContain('custom textile accessories for brands and businesses');
     expect(english).toContain('lang="en"');
     for (const html of [home, english]) {
       expect(html).not.toContain('/admin');

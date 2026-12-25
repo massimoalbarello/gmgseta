@@ -19,7 +19,7 @@ export const originalPhotos = [
 ] as const;
 export type Photo = (typeof originalPhotos)[number];
 export function photoUrl(name: string) {
-  return `/assets/${name}.jpg`;
+  return `/assets/${name}.jpg${originalPhoto(name) ? '?v=2' : ''}`;
 }
 export function originalPhoto(value: string) {
   return originalPhotos.find((name) => name === value);

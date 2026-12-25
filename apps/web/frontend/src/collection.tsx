@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { copy, type Language } from '../../shared/content';
 import type { Editorial, Picture } from '../../shared/homepage';
 import { photoUrl } from '../../shared/photos';
-import { products } from '../../shared/products';
 import { ScarfDialog } from './scarf-dialog';
 import { groupScarves, type Scarf } from './scarves';
 
@@ -22,7 +21,7 @@ export function Collection({
     return null;
   }
   return (
-    <section className="collection section" aria-labelledby="collection-title">
+    <section id="creazioni" className="collection section" aria-labelledby="collection-title">
       <div className="section-top">
         <p className="eyebrow">{c.collectionEyebrow}</p>
         <span className="section-index">{c.collectionIndex}</span>
@@ -36,14 +35,7 @@ export function Collection({
             </>
           )}
         </h2>
-        <p>
-          {intro?.text ?? (
-            <>
-              {scarves.length === products.length ? c.collectionCopy[0] : c.galleryIntro}
-              <br /> {c.collectionCopy[1]}
-            </>
-          )}
-        </p>
+        <p>{intro?.text ?? c.collectionCopy}</p>
       </div>
       <div className="products">
         {/* biome-ignore lint/complexity/useMaxParams: map provides the display order. */}

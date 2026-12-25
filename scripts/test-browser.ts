@@ -25,6 +25,17 @@ async function checkPublicPage(page: Page) {
   assert.deepEqual(adminRequests, []);
 }
 
+async function checkNavigation(page: Page) {
+  const links = page.getByRole('navigation').getByRole('link');
+  const sections = ['#su-misura', '#dettagli', '#creazioni', '#boutique', '#contatti'];
+  assert.equal(await links.count(), sections.length);
+  for (const section of sections) {
+    const link = page.getByRole('navigation').locator(`a[href="${section}"]`);
+    assert.ok(await link.isVisible(), section);
+    assert.equal(await page.locator(section).count(), 1);
+  }
+}
+
 const browser = await chromium.launch();
 const desktop = { width: 1440, height: 900 };
 const mobile = { width: 390, height: 844 };
@@ -47,17 +58,17 @@ try {
   await mkdir('artifacts', { recursive: true });
   await page.goto(app.origin);
   await page.waitForURL(/lang=it/);
-  await page.getByRole('heading', { name: 'Il filo della bellezza.' }).waitFor();
+  await page.getByRole('heading', { name: 'Foulard e sciarpe Made in Italy.' }).waitFor();
   await page.evaluate(() => document.fonts.ready);
   await checkPublicPage(page);
   await page.screenshot({ path: 'artifacts/desktop.png' });
   await page.getByRole('button', { name: 'EN', exact: true }).click();
   await page.waitForURL(/lang=en/);
   await page.reload();
-  await page.getByRole('heading', { name: 'A thread of beauty.' }).waitFor();
+  await page.getByRole('heading', { name: 'Silk scarves made in Italy.' }).waitFor();
   await checkPublicPage(page);
   assert.equal(
-    await page.getByRole('link', { name: 'Create with us' }).getAttribute('href'),
+    await page.getByRole('link', { name: 'Production for brands' }).getAttribute('href'),
     '#su-misura',
   );
   assert.equal(
@@ -107,19 +118,19 @@ try {
     ),
   );
   await page.setViewportSize(mobile);
-  await page.getByRole('button', { name: 'Open menu' }).click();
+  await checkNavigation(page);
   await checkPublicPage(page);
   await page.goto(app.origin);
   await page.waitForURL(/lang=it/);
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: 'artifacts/mobile.png' });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  await page.getByRole('button', { name: 'Apri menu' }).click();
+  await checkNavigation(page);
   await checkPublicPage(page);
-  await page.getByRole('link', { name: 'Su misura ↗' }).click();
+  await page.getByRole('navigation').getByRole('link', { name: 'Per le aziende' }).click();
   await page.waitForURL(/#su-misura$/);
   assert.equal(
-    await page.getByRole('link', { name: /Parliamo del vostro progetto/ }).getAttribute('href'),
+    await page.getByRole('link', { name: /Richiedete un preventivo/ }).getAttribute('href'),
     'mailto:stylist@gmgseta.com',
   );
   await page.setViewportSize(desktop);

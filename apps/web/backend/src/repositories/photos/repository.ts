@@ -14,7 +14,7 @@ export interface PhotoRepositoryContract {
 
 // The site must serve originals before anyone registers a passkey. Creating the
 // Context Use owner here would make passkey registration impossible.
-const originalOwner = 'gmgseta';
+export const originalOwner = 'gmgseta';
 export class PhotoRepository implements PhotoRepositoryContract {
   private readonly assets: AssetsService;
   private readonly db: SQL;

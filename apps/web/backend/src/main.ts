@@ -19,6 +19,7 @@ import { openPhotoDatabase } from '#backend/db/photos.ts';
 import { DEFAULT_BACKEND_PORT, DEFAULT_FRONTEND_PORT } from '#backend/lib/runtime-config.ts';
 import { FrontendAssetsRepository } from '#backend/repositories/frontend-assets/repository.ts';
 import { HomepageRepository } from '#backend/repositories/photos/homepage.ts';
+import { recoverSitePhotos } from '#backend/repositories/photos/recovery.ts';
 import { PhotoRepository } from '#backend/repositories/photos/repository.ts';
 import { connections } from '#backend/routes/mcp/controller.ts';
 import { FrontendAssetsService } from '#backend/services/frontend-assets/service.ts';
@@ -48,10 +49,9 @@ try {
     pages: new KnowledgePagesRepository(db),
     storage,
   });
-  const assetsService = new PhotoAssets({
-    assets: new AssetsRepository(db),
-    storage,
-  });
+  const assets = new AssetsRepository(db);
+  await recoverSitePhotos({ assets, storage });
+  const assetsService = new PhotoAssets({ assets, storage });
   const photos = new PhotoService(
     new PhotoRepository({ db, assets: assetsService, source: join(data, 'assets') }),
   );
