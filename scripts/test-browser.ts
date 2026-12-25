@@ -112,12 +112,20 @@ async function checkNavigation(page: Page) {
   const row = await navigation.boundingBox();
   assert.ok(logo && row && row.y >= logo.y + logo.height, 'Section links sit below the logo');
   const links = navigation.getByRole('link');
-  const sections = ['#su-misura', '#dettagli', '#creazioni', '#boutique', '#contatti'];
-  assert.equal(await links.count(), sections.length);
-  for (const section of sections) {
-    const link = navigation.locator(`a[href="${section}"]`);
-    assert.ok(await link.isVisible(), section);
-    assert.equal(await page.locator(section).count(), 1);
+  const sections = ['#su-misura', '#creazioni', '#dettagli', '#boutique', '#contatti'];
+  assert.deepEqual(
+    await links.evaluateAll((items) => items.map((item) => item.getAttribute('href'))),
+    sections,
+  );
+  assert.deepEqual(
+    await page
+      .locator(sections.join(','))
+      .evaluateAll((items) => items.map((item) => `#${item.id}`)),
+    sections,
+    'Page sections follow the navigation order',
+  );
+  for (const link of await links.all()) {
+    assert.ok(await link.isVisible());
   }
 }
 

@@ -41,8 +41,8 @@ function Header({
       </a>
       <nav className="section-links" aria-label={c.mainNav}>
         <a href="#su-misura">{c.navBespoke}</a>
-        <a href="#dettagli">{c.navCraft}</a>
         {hasCollection && <a href="#creazioni">{c.navCollection}</a>}
+        <a href="#dettagli">{c.navCraft}</a>
         {hasBoutique && <a href="#boutique">{c.navBoutique}</a>}
         <a href="#contatti">{c.navContact}</a>
       </nav>
@@ -276,27 +276,24 @@ export function Site({
           </div>
           <Projects language={language} pictures={homepage.bespoke} />
         </section>
-        <section className="atelier" id="dettagli" aria-labelledby="atelier-title">
-          <div className="atelier-story">
-            <div className="manifesto">
-              <p className="eyebrow">{c.navCraft}</p>
-              <h2 id="atelier-title">{studio?.title ?? 'GMG Seta'}</h2>
-              <p className="manifesto-copy">{studio?.text ?? c.manifestoCopy}</p>
-              {!studio && <p className="manifesto-copy">{c.supplyChain}</p>}
-            </div>
-            <Studio
-              language={language}
-              pictures={homepage.craft.filter((p) => p.role === 'studio')}
-            />
-          </div>
-          <Craft language={language} pictures={homepage.craft.filter((p) => p.role !== 'studio')} />
-        </section>
-
+        <Craft language={language} pictures={homepage.craft.filter((p) => p.role !== 'studio')} />
         <Collection
           language={language}
           pictures={scarves}
           intro={homepage.introductions.gallery?.[language]}
         />
+        <section className="atelier-story" id="dettagli" aria-labelledby="atelier-title">
+          <div className="manifesto">
+            <p className="eyebrow">{c.navCraft}</p>
+            <h2 id="atelier-title">{studio?.title ?? 'GMG Seta'}</h2>
+            <p className="manifesto-copy">{studio?.text ?? c.manifestoCopy}</p>
+            {!studio && <p className="manifesto-copy">{c.supplyChain}</p>}
+          </div>
+          <Studio
+            language={language}
+            pictures={homepage.craft.filter((p) => p.role === 'studio')}
+          />
+        </section>
         <Boutique language={language} pictures={boutique} />
       </main>
       <footer id="contatti">
