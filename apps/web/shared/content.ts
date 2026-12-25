@@ -15,10 +15,10 @@ export const copy = {
     boutique: 'La boutique',
     directions: 'Come raggiungerci',
     heroImageLabel: '100% TWILL DI SETA · 90 × 90 CM',
-    manifestoEyebrow: 'L’atelier',
-    manifestoTitle: ['Dentro l’atelier,', 'a Como.'],
     manifestoCopy:
-      'Nel nostro archivio scegliamo insieme a voi il tessuto e i colori. Possiamo stampare il disegno sulla stoffa o tessere il motivo direttamente al telaio jacquard. Tutta la filiera produttiva è italiana.',
+      "Utilizziamo tessuti pregiati, tecniche di stampa e lavorazioni jacquard all'avanguardia per creare accessori esclusivi, personalizzati di altissima qualità.",
+    supplyChain:
+      "La nostra filiera produttiva è interamente Made in Italy, nel pieno rispetto dell'ambiente.",
     craftEyebrow: 'IL SAPER FARE',
     backTop: 'Torna in alto',
     craftTitle: ['La cura di', 'ogni gesto.'],
@@ -32,15 +32,20 @@ export const copy = {
     collectionIndex: 'BOUTIQUE GMG  /  CASSINA RIZZARDI',
     collectionTitle: ['La collezione', 'INTRECCI'],
     collectionCopy:
-      'Per INTRECCI disegniamo foulard, sciarpe, bandeau e parei ispirati alla tradizione tessile comasca. Qui trovate una selezione dei foulard della nostra boutique.',
+      'GMG BOUTIQUE, uno spazio dedicato agli accessori INTRECCI: foulard, sciarpe, bandeau e parei, espressione della creatività e della tradizione tessile comasca.',
+    onlineShop: 'Tutti i prodotti sono disponibili anche nella sezione SHOP del sito.',
     viewScarf: 'SCOPRI IL FOULARD ↗',
     bespokeEyebrow: 'Per le aziende',
-    bespokeTitle: ['Dal disegno', 'alla produzione.'],
     bespokeCopy:
-      'Realizziamo piccole e grandi serie per il vostro marchio. Partiamo da un vostro disegno o ne creiamo uno in esclusiva per voi. Per hotel, boutique ed eventi personalizziamo foulard, sciarpe e bandeau con il vostro logo e una confezione su misura.',
-    bespokeCta: 'Richiedete un preventivo',
-    footerPhrase: 'Il filo della bellezza.',
-    footerConcept: '© GMG SETA',
+      'La GMG Seta affianca brand e aziende nella progettazione e produzione di accessori tessili personalizzati, foulards, sciarpe e altri complementi. Un servizio B2B completo, interamente Made in Italy.',
+    capacity:
+      'Flessibilità e capacità produttiva per soddisfare ogni esigenza, dalle piccole alle grandi quantità.',
+    enquiries: 'Per informazioni e preventivi contattare',
+    personalizedTitle: 'Sciarpe Personalizzate',
+    occasions:
+      'Stai organizzando un matrimonio, una comunione o un evento sportivo? Vuoi valorizzare la tua attività, come hotel, resort, ristorante o boutique?',
+    personalizedCopy:
+      "Trasforma ogni occasione in un ricordo speciale: Foulard, Sciarpe & Bandeau personalizzati con disegni, logo e se desideri data dell'evento. Tessuti di alta qualità, design ricercato e packaging su misura.",
     photoCount: 'foto',
     previousPhoto: 'Foto precedente',
     nextPhoto: 'Foto successiva',
@@ -103,10 +108,10 @@ export const copy = {
     boutique: 'The boutique',
     directions: 'Get directions',
     heroImageLabel: '100% SILK TWILL · 90 × 90 CM',
-    manifestoEyebrow: 'The atelier',
-    manifestoTitle: ['Inside our atelier', 'in Como.'],
     manifestoCopy:
-      'In our Como archive, we choose fabrics and colours with you. We can print your design on the fabric or weave it into the cloth on a jacquard loom. Our entire supply chain is based in Italy.',
+      'We utilize fine fabrics, specialized printing techniques, and jacquard weaving to create exclusive, bespoke accessories of the highest quality.',
+    supplyChain:
+      'Our entire supply chain is based in Italy and operates with full respect for the environment.',
     craftEyebrow: 'THE CRAFTSMANSHIP',
     backTop: 'Back to top',
     craftTitle: ['Care in', 'every gesture.'],
@@ -120,15 +125,20 @@ export const copy = {
     collectionIndex: 'GMG BOUTIQUE  /  CASSINA RIZZARDI',
     collectionTitle: ['The INTRECCI', 'collection.'],
     collectionCopy:
-      'For INTRECCI, we draw on Como’s textile tradition to design scarves, bandeaux and sarongs. Explore a selection of scarves from our boutique.',
+      'GMG BOUTIQUE, a space dedicated to INTRECCI accessories: scarves, foulards, bandeaux and pareos, expressing creativity and the textile tradition of Como.',
+    onlineShop: 'All products are also available in the SHOP section of the website.',
     viewScarf: 'EXPLORE THE SCARF ↗',
     bespokeEyebrow: 'For brands',
-    bespokeTitle: ['From design', 'to production.'],
     bespokeCopy:
-      'We manufacture accessories under your label, in small batches or large runs. We can work from your artwork or create an exclusive design for you. For hotels, boutiques and events, we personalise scarves and bandeaux with your logo and custom packaging.',
-    bespokeCta: 'Request a quote',
-    footerPhrase: 'A thread of beauty.',
-    footerConcept: '© GMG SETA',
+      'GMG Seta supports brands and companies in the development and production of custom textile accessories, including scarves, foulards, bandeaux, ties, and sarongs. We offer a B2B service—covering everything from design to manufacturing—with every detail proudly "Made in Italy."',
+    capacity:
+      'Our production capacity and flexibility allow us to meet any requirement, whether for small or large quantities.',
+    enquiries: 'Please contact us for further information or to request a quote.',
+    personalizedTitle: 'Personalized Scarves',
+    occasions:
+      'Planning a wedding, a communion, or a sporting event? Looking to enhance your hotel, resort, restaurant or boutique?',
+    personalizedCopy:
+      'We create custom Scarves, Foulards and Bandeaux: featuring exclusive designs, logos, and bespoke packaging. Quality fabrics, creativity and Made in Italy craftsmanship.',
     photoCount: 'photos',
     previousPhoto: 'Previous photo',
     nextPhoto: 'Next photo',

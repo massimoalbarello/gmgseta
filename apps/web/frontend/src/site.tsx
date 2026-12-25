@@ -6,7 +6,20 @@ import { Collection } from './collection';
 import { Craft } from './craft';
 import { Boutique, Projects, Studio } from './editorial';
 
-const email = 'stylist@gmgseta.com';
+const management = [
+  {
+    name: 'Miriam Faverio',
+    brand: 'GMG Seta',
+    email: 'miriam@gmgseta.com',
+    phone: '+39 335 710 0267',
+  },
+  {
+    name: 'Monica Balconi',
+    brand: 'INTRECCI',
+    email: 'stylist@gmgseta.com',
+    phone: '+39 338 796 9716',
+  },
+];
 
 function Header({
   hasCollection,
@@ -205,34 +218,42 @@ export function Site({
               <h2 id="bespoke-title">
                 {bespoke?.title ?? (
                   <>
-                    {c.bespokeTitle[0]}
-                    <br /> <em>{c.bespokeTitle[1]}</em>
+                    Custom Textile
+                    <br /> <em>Solutions</em>
                   </>
                 )}
               </h2>
             </div>
             <div className="bespoke-message">
               <p>{bespoke?.text ?? c.bespokeCopy}</p>
-              <a className="text-link" href={`mailto:${email}`}>
-                <span>{c.bespokeCta}</span>
-                <span aria-hidden="true">↗</span>
-              </a>
+              {!bespoke && <p>{c.capacity}</p>}
+              <p>{c.enquiries}</p>
+              <div className="enquiry-links">
+                {management.map(({ email }) => (
+                  <a key={email} className="text-link" href={`mailto:${email}`}>
+                    <span>{email}</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                ))}
+              </div>
             </div>
+          </div>
+          <div className="personalized">
+            <div>
+              <h3>{c.personalizedTitle}</h3>
+              <p>{c.occasions}</p>
+            </div>
+            <p>{c.personalizedCopy}</p>
           </div>
           <Projects language={language} pictures={homepage.bespoke} />
         </section>
         <section className="atelier" id="dettagli" aria-labelledby="atelier-title">
           <div className="atelier-story">
             <div className="manifesto">
-              <p className="eyebrow">{c.manifestoEyebrow}</p>
-              <h2 id="atelier-title">
-                {studio?.title ?? (
-                  <>
-                    {c.manifestoTitle[0]} <em>{c.manifestoTitle[1]}</em>
-                  </>
-                )}
-              </h2>
+              <p className="eyebrow">{c.navCraft}</p>
+              <h2 id="atelier-title">{studio?.title ?? 'GMG Seta'}</h2>
               <p className="manifesto-copy">{studio?.text ?? c.manifestoCopy}</p>
+              {!studio && <p className="manifesto-copy">{c.supplyChain}</p>}
             </div>
             <Studio
               language={language}
@@ -257,22 +278,27 @@ export function Site({
           </a>
           <address>
             <p className="eyebrow">{c.navContact}</p>
-            <a href={`mailto:${email}`}>{email}</a>
-            <a href="tel:+39031921270">+39 031 921270</a>
-          </address>
-          <address>
-            <p className="eyebrow">{c.boutique}</p>
             Via della Chiesa 38
             <br />
             22070 Cassina Rizzardi · Como
+            <a href="tel:+39031921270">+39 031 921270</a>
+            <a href="mailto:info@gmgseta.com">info@gmgseta.com</a>
           </address>
+          {management.map(({ brand, name, phone, email }) => (
+            <address key={brand}>
+              <p className="eyebrow">{brand}</p>
+              {name}
+              <a href={`tel:${phone.replaceAll(' ', '')}`}>{phone}</a>
+              <a href={`mailto:${email}`}>{email}</a>
+            </address>
+          ))}
           <a className="back-top" href="#top" aria-label={c.backTop}>
             ↑
           </a>
         </div>
         <div className="footer-bottom">
-          <span>{c.footerConcept}</span>
-          <p>{c.footerPhrase}</p>
+          <span>© GMG Seta srl</span>
+          <a href="https://www.gmgseta.com/">www.gmgseta.com</a>
         </div>
       </footer>
     </>

@@ -92,12 +92,12 @@ export const editorial = {
       role: 'boutique',
       order: 10,
       title: {
-        it: 'La seta alla luce del giorno.',
-        en: 'Silk in daylight.',
+        it: 'La boutique GMG',
+        en: 'The GMG Boutique',
       },
       text: {
-        it: 'Provate i foulard INTRECCI nella nostra boutique in Via della Chiesa 38, a Cassina Rizzardi, vicino a Como.',
-        en: 'Try on INTRECCI scarves at our boutique on Via della Chiesa 38 in Cassina Rizzardi, near Como.',
+        it: 'La BOUTIQUE GMG si trova in Via della Chiesa 38, Cassina Rizzardi a Como. Tel. 031 921270.',
+        en: 'The GMG BOUTIQUE is located at Via della Chiesa 38, Cassina Rizzardi, Como. Tel. 031 921270.',
       },
     },
   ],
