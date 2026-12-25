@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { copy, type Language } from '../../shared/content';
 import type { Homepage, Picture } from '../../shared/homepage';
 import { heroPhoto, photoUrl } from '../../shared/photos';
+import { ArrowUpRight } from './arrow-up-right';
 import { Collection } from './collection';
 import { Craft } from './craft';
 import { Boutique, Projects, Studio } from './editorial';
@@ -265,7 +266,7 @@ export function Site({
               <p>{c.enquiries}</p>
               <a className="text-link" href={`mailto:${orderEmail}`}>
                 <span>{orderEmail}</span>
-                <span aria-hidden="true">↗</span>
+                <ArrowUpRight />
               </a>
             </div>
           </div>
