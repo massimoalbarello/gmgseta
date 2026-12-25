@@ -1,31 +1,29 @@
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { copy, type Language } from '../../shared/content';
+import type { Picture } from '../../shared/homepage';
 import { photoUrl } from '../../shared/photos';
-import type { Scarf } from './scarves';
 
-export function ScarfDialog({
-  scarf,
+export function PhotoDialog({
+  pictures,
+  initialIndex = 0,
+  eyebrow,
+  children,
   language,
   onClose,
 }: {
-  scarf: Scarf;
+  pictures: Picture[];
+  initialIndex?: number;
+  eyebrow: string;
+  children?: ReactNode;
   language: Language;
   onClose: () => void;
 }) {
   const c = copy[language];
-  const { pictures, product } = scarf;
+  const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(initialIndex);
   const picture = pictures[index]!;
   const count = pictures.length;
-  const specs = product
-    ? [
-        [c.material, c[product.material]],
-        [c.size, product.size],
-        [c.finish, c[product.finish]],
-        [c.made, c.italy],
-      ]
-    : [];
   useEffect(() => {
     dialog.current?.showModal();
   }, []);
@@ -34,8 +32,8 @@ export function ScarfDialog({
     <dialog
       ref={dialog}
       onClose={onClose}
-      id="product-dialog"
-      aria-labelledby="dialog-title"
+      className="photo-dialog"
+      aria-labelledby={titleId}
       closedby="any"
       onKeyDown={(event) => {
         if (event.key === 'ArrowRight') {
@@ -54,9 +52,9 @@ export function ScarfDialog({
       >
         ×
       </button>
-      <div className="scarf-layout">
+      <div className="photo-layout">
         <figure>
-          <div className="scarf-photo">
+          <div className="dialog-photo">
             <img key={picture.photo} src={photoUrl(picture.photo)} alt={picture.title[language]} />
           </div>
           {count > 1 && (
@@ -74,21 +72,12 @@ export function ScarfDialog({
           )}
         </figure>
         <div className="dialog-copy">
-          <p className="eyebrow">INTRECCI / GMG SETA</p>
+          <p className="eyebrow">{eyebrow}</p>
           <div aria-live="polite">
-            <h2 id="dialog-title">{picture.title[language]}</h2>
+            <h2 id={titleId}>{picture.title[language]}</h2>
             <p className="photo-story">{picture.text[language]}</p>
           </div>
-          {product && (
-            <dl>
-              {specs.map(([label, value]) => (
-                <div key={label} className="spec-row">
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
+          {children}
         </div>
       </div>
     </dialog>

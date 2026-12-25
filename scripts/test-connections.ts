@@ -373,9 +373,12 @@ async function checkPublishing({
   const project = page.getByRole('article', { name: 'Silk waves' });
   await project.waitFor();
   assert.equal(await page.locator('img[src*="unused-shot"]').count(), 1);
-  await project.getByRole('button', { name: /Finished gift/ }).click();
-  await project.getByRole('heading', { name: 'Finished gift' }).waitFor();
   assert.equal(await page.locator('img[src*="collection-blossom"]').count(), 1);
+  await project.getByRole('button', { name: /Finished gift/ }).click();
+  const viewer = project.getByRole('dialog', { name: 'Finished gift' });
+  await viewer.getByRole('img', { name: 'Finished gift' }).waitFor();
+  await viewer.getByRole('button', { name: 'Close' }).click();
+  await viewer.waitFor({ state: 'detached' });
   await placeDetail(null);
   await update({
     'homepage-bespoke': null,

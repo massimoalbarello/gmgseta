@@ -196,9 +196,18 @@ try {
   await studio.getByRole('heading', { name: 'The print archive' }).waitFor();
   await studio.getByRole('button', { name: 'Previous photo' }).click();
   await studio.getByRole('heading', { name: 'At the design table' }).waitFor();
-  await page.getByRole('button', { name: /The finished scarf/ }).click();
-  await page.getByRole('heading', { name: 'The finished scarf' }).waitFor();
-  await page.getByText('Once the scarf is tied', { exact: false }).waitFor();
+  const finishedScarf = page.getByRole('button', { name: 'The finished scarf' });
+  await finishedScarf.click();
+  const project = page.getByRole('dialog');
+  await project.getByRole('heading', { name: 'The finished scarf' }).waitFor();
+  await project.getByText('Once the scarf is tied', { exact: false }).waitFor();
+  await page.keyboard.press('ArrowRight');
+  await project.getByRole('img', { name: 'The gift' }).waitFor();
+  await project.getByRole('button', { name: 'Next photo' }).click();
+  await project.getByRole('heading', { name: 'The watercolour' }).waitFor();
+  await page.keyboard.press('Escape');
+  await project.waitFor({ state: 'hidden' });
+  assert.ok(await finishedScarf.evaluate((button) => button === document.activeElement));
   await page
     .getByRole('region', { name: 'The boutique' })
     .getByRole('link', { name: 'Get directions' })

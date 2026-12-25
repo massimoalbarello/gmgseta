@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { copy, type Language } from '../../shared/content';
 import type { Editorial, Picture } from '../../shared/homepage';
 import { photoUrl } from '../../shared/photos';
-import { ScarfDialog } from './scarf-dialog';
+import type { Product } from '../../shared/products';
+import { PhotoDialog } from './photo-dialog';
 import { groupScarves, type Scarf } from './scarves';
 
 export function Collection({
@@ -77,8 +78,35 @@ export function Collection({
         })}
       </div>
       {selected && (
-        <ScarfDialog scarf={selected} language={language} onClose={() => setSelected(undefined)} />
+        <PhotoDialog
+          pictures={selected.pictures}
+          eyebrow="INTRECCI / GMG SETA"
+          language={language}
+          onClose={() => setSelected(undefined)}
+        >
+          {selected.product && <ProductSpecs product={selected.product} language={language} />}
+        </PhotoDialog>
       )}
     </section>
+  );
+}
+
+function ProductSpecs({ product, language }: { product: Product; language: Language }) {
+  const c = copy[language];
+  const specs = [
+    [c.material, c[product.material]],
+    [c.size, product.size],
+    [c.finish, c[product.finish]],
+    [c.made, c.italy],
+  ];
+  return (
+    <dl>
+      {specs.map(([label, value]) => (
+        <div key={label} className="spec-row">
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
