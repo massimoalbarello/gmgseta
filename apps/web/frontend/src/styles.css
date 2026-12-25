@@ -9,6 +9,7 @@
   --sans: "Manrope", Arial, sans-serif;
   --gutter: clamp(24px, 6.5vw, 128px);
   --space: clamp(84px, 9.5vw, 172px);
+  --masthead: clamp(128px, 10.2vw, 168px);
 }
 * {
   box-sizing: border-box;
@@ -18,8 +19,8 @@ html {
   scroll-padding-top: 20px;
 }
 body {
-  margin: 0 auto;
-  max-width: 1920px;
+  margin: 0;
+  container-type: inline-size;
   background: var(--paper);
   color: var(--ink);
   font: 400 clamp(14px, 1.08vw, 17px) / 1.85 var(--sans);
@@ -31,6 +32,12 @@ h1,
 h2,
 h3 {
   margin: 0;
+}
+.site-header,
+main,
+footer {
+  max-width: 1920px;
+  margin-inline: auto;
 }
 main,
 footer {
@@ -113,13 +120,38 @@ em {
   color: var(--bronze);
 }
 
+dialog {
+  background: var(--paper);
+  color: var(--ink);
+  border: 0;
+  padding: 48px;
+  width: min(1100px, 94vw);
+  max-height: 92vh;
+  overflow: auto;
+}
+dialog::backdrop {
+  background: #171812cf;
+  backdrop-filter: blur(3px);
+}
+.dialog-close {
+  position: absolute;
+  top: 6px;
+  right: 14px;
+  padding: 5px 10px;
+  background: none;
+  font:
+    34px Georgia,
+    serif;
+}
+
 /* Masthead */
 .site-header {
   display: grid;
   position: relative;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  padding: clamp(23px, 2.2vw, 42px) 4.6%;
+  min-height: var(--masthead);
+  padding: 0 4.6%;
   border-bottom: 1px solid var(--line);
 }
 .brand {
@@ -201,53 +233,122 @@ em {
   color: #ada293;
 }
 
-/* Vintage Lake Como */
+/* Cover and uncropped photograph */
 .hero {
   position: relative;
   display: grid;
   align-items: center;
   isolation: isolate;
   background: #f6f1e8;
-  overflow: hidden;
-  min-height: clamp(590px, 49vw, 940px);
 }
-.hero-visual {
+.hero:has(.hero-visual) {
+  --bronze: currentColor;
+  width: 100cqw;
+  margin-inline: calc(50% - 50cqw);
+  min-height: calc(100svh - var(--masthead));
+  color: #fffaf0;
+  background: #302b25;
+}
+.hero-visual,
+.hero-visual::after {
   position: absolute;
-  z-index: -1;
-  right: 0;
-  top: 0;
-  width: 50%;
-  height: 100%;
+  inset: 0;
 }
-.hero-visual img {
+.hero-visual > img {
   height: 100%;
   object-fit: cover;
+  object-position: 50% 52%;
+}
+.hero-visual::after {
+  content: "";
+  background:
+    linear-gradient(
+      90deg,
+      rgba(18, 19, 17, 0.74),
+      rgba(22, 20, 19, 0.61) 33%,
+      rgba(22, 20, 19, 0.36) 53%,
+      transparent 71%
+    ),
+    linear-gradient(0deg, rgba(20, 18, 16, 0.74), transparent 22%);
 }
 .hero-visual figcaption {
   position: absolute;
-  bottom: 0;
-  right: 0;
-  padding: 13px 22px;
-  background: var(--paper);
+  z-index: 1;
+  bottom: clamp(22px, 3vw, 54px);
+  right: calc(4.6% + 66px);
   display: flex;
   align-items: center;
-  gap: 14px;
-  max-width: 85%;
-  font-size: 9px;
+  gap: 15px;
+  min-height: 44px;
+  max-width: 40%;
+  font-size: 10px;
   letter-spacing: 0.13em;
-}
-.hero-visual[data-original] figcaption {
-  background: transparent;
-  padding: 18px 30px;
+  text-shadow: 0 1px 5px #17140f;
 }
 .hero-visual figcaption span + span {
-  padding-left: 14px;
-  border-left: 1px solid #bcb2a2;
-  color: var(--muted);
+  padding-left: 15px;
+  border-left: 1px solid #fff9;
+}
+.expand-cover,
+.cover-view .dialog-close {
+  position: absolute;
+  z-index: 1;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: #15151487;
+  border: 1px solid #fffc;
+}
+.expand-cover {
+  bottom: clamp(22px, 3vw, 54px);
+  right: 4.6%;
+  cursor: zoom-in;
+}
+.expand-cover:hover,
+.cover-view .dialog-close:hover {
+  background: #151514a6;
+}
+.cover-view {
+  width: fit-content;
+  max-width: 100%;
+  max-height: 100dvh;
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
+}
+.cover-view::backdrop {
+  background: #181714;
+}
+.cover-view img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100dvh;
+  object-fit: contain;
+}
+.cover-view .dialog-close {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  padding: 0;
+  line-height: 1;
+}
+html:has(.cover-view[open]) {
+  overflow: hidden;
 }
 .hero-content {
-  padding: 6% 0 9% 5.7%;
-  width: 46%;
+  position: relative;
+  width: min(65%, 1050px);
+  padding: clamp(48px, 7svh, 132px) 0 clamp(104px, 11svh, 150px) var(--gutter);
+}
+.hero:has(.hero-visual) :is(.eyebrow, em, .hero-description, .text-link:hover) {
+  color: inherit;
+}
+.hero:has(.hero-visual) .hero-content {
+  text-shadow: 0 1px 12px #100f0e57;
 }
 .hero-content .eyebrow,
 .bespoke .eyebrow,
@@ -267,7 +368,7 @@ em {
   background: var(--bronze);
 }
 .hero h1 {
-  font-size: clamp(48px, 5.05vw, 97px);
+  font-size: clamp(54px, 6.65vw, 122px);
   line-height: 1.13;
 }
 .hero-description,
@@ -291,14 +392,6 @@ em {
 }
 .hero-actions .text-link:hover span:last-child {
   transform: translateX(5px);
-}
-.hero .threads {
-  width: 50%;
-  left: 0;
-  bottom: -4%;
-  opacity: 0.48;
-  z-index: -1;
-  mask-image: linear-gradient(to right, black 75%, transparent);
 }
 .hero:not(:has(figure)) .hero-content {
   width: auto;
@@ -714,29 +807,6 @@ em {
   color: var(--accent);
   margin-top: 10px;
 }
-dialog {
-  background: var(--paper);
-  color: var(--ink);
-  border: 0;
-  padding: 48px;
-  width: min(1100px, 94vw);
-  max-height: 92vh;
-  overflow: auto;
-}
-dialog::backdrop {
-  background: #171812cf;
-  backdrop-filter: blur(3px);
-}
-.dialog-close {
-  position: absolute;
-  top: 6px;
-  right: 14px;
-  padding: 5px 10px;
-  background: none;
-  font:
-    34px Georgia,
-    serif;
-}
 .dialog-copy h2 {
   font-size: 43px;
   line-height: 1.2;
@@ -953,6 +1023,9 @@ footer .threads {
 }
 
 @media (max-width: 1050px) {
+  :root {
+    --masthead: 172px;
+  }
   .site-header {
     grid-template-columns: 1fr auto 1fr;
     padding: 22px 4.6% 0;
@@ -971,26 +1044,21 @@ footer .threads {
   .section-links a {
     min-height: 50px;
   }
-  .hero {
-    min-height: 530px;
-  }
   .hero-content {
-    padding-left: 4.6%;
-    width: 47%;
+    padding-left: 5%;
+    width: 78%;
   }
   .hero h1 {
-    font-size: 5.55vw;
-  }
-  .hero-description {
-    font-size: 13px;
-  }
-  .hero-visual[data-original] figcaption {
-    padding: 14px 18px;
+    font-size: 7.8vw;
   }
   .hero-visual figcaption {
-    max-width: 100%;
-    font-size: 8px;
-    gap: 10px;
+    font-size: 9px;
+    max-width: 75%;
+  }
+  .hero-visual::after {
+    background:
+      linear-gradient(90deg, #121211c9, #14151463 58%, transparent),
+      linear-gradient(0deg, #15151399, transparent 25%);
   }
   .hero-actions {
     gap: 18px;
@@ -1025,6 +1093,7 @@ footer .threads {
 }
 @media (max-width: 760px) {
   :root {
+    --masthead: clamp(135px, calc(105px + 8.1vw), 147px);
     --gutter: 6.3vw;
     --space: 74px;
   }
@@ -1065,29 +1134,42 @@ footer .threads {
     min-height: 46px;
   }
   .hero {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
+    align-items: end;
   }
-  .hero-visual {
-    position: relative;
-    width: 100%;
-    height: auto;
+  .hero-visual > img {
+    object-position: 67% 50%;
   }
-  .hero-visual img {
-    height: auto;
-    aspect-ratio: 1.32;
+  .hero-visual::after {
+    background: linear-gradient(
+      0deg,
+      #121311e6,
+      #141515af 36%,
+      #15151575 57%,
+      transparent 82%
+    );
   }
-  .hero-visual[data-original] img {
-    mask-image: linear-gradient(to top, transparent, #000 10%);
-    object-position: 50% 40%;
+  @media (max-height: 740px) {
+    .hero-visual::after {
+      background: linear-gradient(
+        0deg,
+        #121311ec,
+        #141515ab 50%,
+        #15151587 70%,
+        transparent 91%
+      );
+    }
   }
   .hero-visual figcaption {
     display: none;
   }
+  .expand-cover {
+    top: 18px;
+    right: var(--gutter);
+    bottom: auto;
+  }
   .hero-content {
-    padding: 22px var(--gutter) max(86px, 17vw);
     width: 100%;
+    padding: clamp(150px, 27svh, 360px) var(--gutter) clamp(36px, 6svh, 66px);
     text-align: center;
   }
   .hero-content .eyebrow {
@@ -1097,7 +1179,7 @@ footer .threads {
     display: none;
   }
   .hero h1 {
-    font-size: clamp(35px, 10.8vw, 66px);
+    font-size: clamp(35px, 11vw, 66px);
     margin-top: 14px;
   }
   .hero-description {
@@ -1112,12 +1194,6 @@ footer .threads {
   }
   .hero-actions .text-link {
     gap: 8px;
-  }
-  .hero .threads {
-    width: 100%;
-    bottom: -1%;
-    opacity: 0.48;
-    mask-image: none;
   }
   h2 {
     font-size: clamp(38px, 10.2vw, 56px);

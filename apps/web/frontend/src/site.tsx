@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { copy, type Language } from '../../shared/content';
-import type { Homepage } from '../../shared/homepage';
+import type { Homepage, Picture } from '../../shared/homepage';
 import { heroPhoto, photoUrl } from '../../shared/photos';
 import { Collection } from './collection';
 import { Craft } from './craft';
@@ -85,6 +85,65 @@ function Threads() {
   );
 }
 
+function Cover({ picture, language }: { picture: Picture; language: Language }) {
+  const c = copy[language];
+  const src = photoUrl(picture.photo);
+  const title = picture.title[language];
+  const alt = picture.photo === heroPhoto ? c.heroAlt : title;
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  return (
+    <>
+      <figure className="hero-visual">
+        <img src={src} alt={alt} fetchPriority="high" width="1772" height="1772" />
+        <button
+          type="button"
+          className="expand-cover"
+          aria-label={c.expandCover}
+          aria-haspopup="dialog"
+          onClick={() => {
+            setExpanded(true);
+            dialog.current?.showModal();
+          }}
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            aria-hidden="true"
+          >
+            <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" />
+          </svg>
+        </button>
+        <figcaption>
+          <span>{title}</span>
+          <span>{picture.text[language]}</span>
+        </figcaption>
+      </figure>
+      <dialog
+        ref={dialog}
+        className="cover-view"
+        aria-label={title}
+        onClose={() => setExpanded(false)}
+        closedby="any"
+      >
+        {expanded && <img src={src} alt={alt} />}
+        <button
+          type="button"
+          className="dialog-close"
+          aria-label={c.close}
+          onClick={() => dialog.current?.close()}
+        >
+          ×
+        </button>
+      </dialog>
+    </>
+  );
+}
+
 export function Site({
   homepage,
   language,
@@ -117,25 +176,7 @@ export function Site({
       />
       <main>
         <section className="hero" aria-labelledby="hero-title">
-          {homepage.hero && (
-            <figure
-              className="hero-visual"
-              data-original={homepage.hero.photo === heroPhoto || undefined}
-            >
-              <img
-                src={photoUrl(homepage.hero.photo)}
-                alt={homepage.hero.photo === heroPhoto ? c.heroAlt : homepage.hero.title[language]}
-                fetchPriority="high"
-                width="1772"
-                height="1772"
-              />
-              <figcaption>
-                <span>{homepage.hero.title[language]}</span>
-                <span>{homepage.hero.text[language]}</span>
-              </figcaption>
-            </figure>
-          )}
-          <Threads />
+          {homepage.hero && <Cover picture={homepage.hero} language={language} />}
           <div className="hero-content">
             <p className="eyebrow">{c.heroEyebrow}</p>
             <h1 id="hero-title">

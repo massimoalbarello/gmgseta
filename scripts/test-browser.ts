@@ -25,6 +25,20 @@ async function checkPublicPage(page: Page) {
   assert.deepEqual(adminRequests, []);
 }
 
+async function checkCover(page: Page) {
+  const opener = page.getByRole('button', { name: 'Mostra la foto intera' });
+  const cover = page.locator('.hero-visual img');
+  assert.equal((await cover.boundingBox())?.width, page.viewportSize()?.width);
+  await opener.click();
+  const viewer = page.getByRole('dialog', { name: 'VINTAGE LAKE COMO' });
+  const image = viewer.getByRole('img');
+  await image.waitFor();
+  assert.equal(await image.getAttribute('src'), photoUrl(heroPhoto));
+  await page.keyboard.press('Escape');
+  await viewer.waitFor({ state: 'hidden' });
+  assert.ok(await opener.evaluate((element) => element === document.activeElement));
+}
+
 async function checkNavigation(page: Page) {
   const links = page.getByRole('navigation').getByRole('link');
   const sections = ['#su-misura', '#dettagli', '#creazioni', '#boutique', '#contatti'];
@@ -62,6 +76,7 @@ try {
   await page.evaluate(() => document.fonts.ready);
   await checkPublicPage(page);
   await page.screenshot({ path: 'artifacts/desktop.png' });
+  await checkCover(page);
   await page.getByRole('button', { name: 'EN', exact: true }).click();
   await page.waitForURL(/lang=en/);
   await page.reload();
@@ -125,6 +140,7 @@ try {
   await page.waitForURL(/lang=it/);
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: 'artifacts/mobile.png' });
+  await checkCover(page);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await checkNavigation(page);
   await checkPublicPage(page);
