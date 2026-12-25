@@ -2,6 +2,7 @@ import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { copy, type Language } from '../../shared/content';
 import type { Picture } from '../../shared/homepage';
 import { photoUrl } from '../../shared/photos';
+import { ArrowUpRight } from './arrow-up-right';
 import { PhotoDialog } from './photo-dialog';
 import { groupPictures } from './scarves';
 
@@ -170,7 +171,7 @@ function ProjectStory({ pictures, language }: Props) {
               <img loading="lazy" src={photoUrl(p.photo)} alt="" />
             </span>
             <span className="project-title">
-              {p.title[language]} <span aria-hidden="true">↗</span>
+              {p.title[language]} <ArrowUpRight />
             </span>
           </button>
         ))}
@@ -223,7 +224,7 @@ export function Boutique({ pictures, language }: Props) {
               rel="noopener noreferrer"
             >
               <span>{c.directions}</span>
-              <span aria-hidden="true">↗</span>
+              <ArrowUpRight />
             </a>
           </figcaption>
         </figure>

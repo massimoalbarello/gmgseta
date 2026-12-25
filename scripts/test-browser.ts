@@ -7,6 +7,11 @@ import { startIsolatedApp } from './isolated-app';
 import { testConnections } from './test-connections';
 
 async function checkPublicPage(page: Page) {
+  assert.doesNotMatch(
+    (await page.locator('a, button').allTextContents()).join(''),
+    /↗/,
+    'Diagonal arrows in controls can render as emoji on iOS when included as text',
+  );
   const orders = page.locator('#su-misura a[href^="mailto:"]');
   assert.equal(await orders.count(), 1);
   assert.equal(await orders.getAttribute('href'), 'mailto:miriam@gmgseta.com');

@@ -3,6 +3,7 @@ import { copy, type Language } from '../../shared/content';
 import type { Editorial, Picture } from '../../shared/homepage';
 import { photoUrl } from '../../shared/photos';
 import type { Product } from '../../shared/products';
+import { ArrowUpRight } from './arrow-up-right';
 import { PhotoDialog } from './photo-dialog';
 import { groupScarves, type Scarf } from './scarves';
 
@@ -59,7 +60,9 @@ export function Collection({
                   width={product?.width}
                   height={product?.height}
                 />
-                <span>{c.viewScarf}</span>
+                <span>
+                  {c.viewScarf} <ArrowUpRight />
+                </span>
                 {scarf.pictures.length > 1 && (
                   <small className="photo-count">
                     {scarf.pictures.length} {c.photoCount}

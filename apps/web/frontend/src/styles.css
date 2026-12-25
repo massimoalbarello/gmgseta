@@ -107,9 +107,12 @@ em {
 }
 .text-link > span:last-child {
   font: 400 1.5em / 1 var(--sans);
+}
+.text-link > :last-child {
+  flex-shrink: 0;
   transition: transform 0.35s;
 }
-.text-link:hover > span:last-child {
+.text-link:hover > :last-child {
   transform: translate(3px, -3px);
 }
 .text-link:hover {
@@ -544,9 +547,10 @@ html:has(.cover-view[open]) {
   font: italic clamp(16px, 1.3vw, 23px) / 1.2 var(--serif);
   letter-spacing: -0.035em;
 }
-.project-title span {
+.project-title svg {
+  flex-shrink: 0;
   color: var(--accent);
-  font: 400 0.85em / 1 var(--sans);
+  font-size: 0.75em;
 }
 .project-steps button:is(:hover, :focus-visible) {
   color: var(--accent);
@@ -829,6 +833,9 @@ html:has(.cover-view[open]) {
     opacity 0.5s;
 }
 .product-picture > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   position: absolute;
   bottom: 14px;
   right: 17px;
