@@ -133,6 +133,7 @@ em {
   display: none;
 }
 .hero {
+  background: #393a30;
   margin: 0 25px;
   min-height: 655px;
   height: min(760px, 54vw);
@@ -601,7 +602,7 @@ dialog::backdrop {
   margin-top: 22px;
   letter-spacing: -1px;
 }
-.dialog-copy > p:not(.eyebrow) {
+.dialog-copy .photo-story {
   font-size: 12px;
   color: var(--muted);
   margin-top: 24px;
@@ -1099,7 +1100,7 @@ dialog::backdrop {
     font-size: 36px;
     margin-top: 15px;
   }
-  .dialog-copy > p:not(.eyebrow) {
+  .dialog-copy .photo-story {
     font-size: 11px;
   }
   .dialog-copy dl {
@@ -1213,10 +1214,11 @@ img {
   row-gap: 54px;
 }
 #product-dialog {
-  width: min(620px, 94vw);
+  width: min(1040px, 94vw);
 }
 .dialog-copy {
-  max-width: 520px;
+  width: 100%;
+  min-width: 0;
   margin: auto;
 }
 .dialog-copy h2 {
@@ -1225,5 +1227,73 @@ img {
 @media (max-width: 700px) {
   .products {
     row-gap: 39px;
+  }
+}
+
+.hero-visual figcaption,
+.craft,
+.collection,
+.dialog-copy {
+  overflow-wrap: anywhere;
+}
+
+.photo-count {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--paper);
+  padding: 4px 10px;
+}
+.scarf-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 65px);
+}
+.scarf-photo {
+  background: #eae4d9;
+  aspect-ratio: 1;
+  padding: 5%;
+}
+.scarf-photo img {
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+.photo-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  letter-spacing: 2px;
+  font-size: 11px;
+}
+.photo-controls button {
+  background: transparent;
+  font: 24px / 1 var(--serif);
+  width: 48px;
+  height: 44px;
+}
+.photo-controls button:hover {
+  background: #eae4d9;
+}
+@media (max-width: 760px) {
+  .scarf-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  #product-dialog {
+    width: min(500px, 94vw);
+    padding-top: 48px;
+  }
+  .scarf-photo {
+    width: min(100%, 40vh);
+    margin: auto;
+  }
+  .photo-controls {
+    margin-top: 0;
   }
 }

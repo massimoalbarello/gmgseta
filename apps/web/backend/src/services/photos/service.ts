@@ -1,5 +1,5 @@
 import type { PhotoRepositoryContract } from '#backend/repositories/photos/repository.ts';
-import { type Photo, publicPhotos } from '../../../../shared/photos';
+import { originalPhoto, originalPhotos, type Photo } from '../../../../shared/photos';
 import { maxPhotoBytes, maxPixels } from './assets.ts';
 
 export class PhotoService {
@@ -30,19 +30,23 @@ export class PhotoService {
 
   // The first approved client should see the original collection even on a quiet site.
   async importSitePhotos() {
-    for (const name of publicPhotos) {
+    for (const name of originalPhotos) {
       if (!(await this.repository.exists(name))) {
         await this.ensureImported(name);
       }
     }
   }
 
-  async read(name: Photo) {
+  async read(name: string) {
     const stored = await this.repository.content(name);
     if (stored) {
       return stored;
     }
-    await this.ensureImported(name);
+    const original = originalPhoto(name);
+    if (!original) {
+      return null;
+    }
+    await this.ensureImported(original);
     return this.repository.content(name);
   }
   private async ensureImported(name: Photo) {

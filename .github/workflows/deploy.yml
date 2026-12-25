@@ -45,16 +45,11 @@ jobs:
           path: artifacts/
           if-no-files-found: ignore
           retention-days: 7
-      - name: Record the photos referenced by this build
-        run: |
-          bun -e 'import { publicPhotos, photoUrl } from "./apps/web/shared/photos"; console.log(publicPhotos.map(photoUrl).join("\n"))' > apps/web/dist/photos.txt
       - uses: actions/upload-artifact@v7
         if: github.event_name == 'push'
         with:
           name: nibrun-binary
-          path: |
-            apps/web/dist/app
-            apps/web/dist/photos.txt
+          path: apps/web/dist/app
           if-no-files-found: error
           retention-days: 1
 
@@ -96,10 +91,12 @@ jobs:
               jq -e --arg sha "$GITHUB_SHA" '.status == "ok" and .revision == $sha'; then
               curl -fsS --max-time 15 "$SITE/" | grep -F '<html lang="it">' >/dev/null
               curl -fsS --max-time 15 "$SITE/?lang=en" | grep -F '<html lang="en">' >/dev/null
-              test -s photos.txt
-              while IFS= read -r photo; do
-                curl -fsS --max-time 15 "$SITE$photo" -o /dev/null
-              done < photos.txt
+              curl -fsS --max-time 15 "$SITE/api/homepage" |
+                jq -r '[.hero, .craft[], .gallery[]] | map(select(. != null) | .photo) | unique[]' |
+                while IFS= read -r photo; do
+                  [[ "$photo" =~ ^[a-z0-9-]+$ ]] || exit 1
+                  curl -fsS --max-time 15 "$SITE/assets/$photo.jpg" -o /dev/null
+                done
               exit 0
             fi
             sleep 5

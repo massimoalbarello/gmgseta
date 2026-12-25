@@ -1,5 +1,6 @@
-import { createRootRoute, Link, Outlet } from '@tanstack/react-router';
-export const Route = createRootRoute({
+import { createRootRouteWithContext, Link, Outlet } from '@tanstack/react-router';
+import type { Homepage } from '../../../shared/homepage';
+export const Route = createRootRouteWithContext<{ homepage: Homepage }>()({
   component: Outlet,
   errorComponent: ({ reset }) => (
     <main>

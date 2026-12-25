@@ -1,6 +1,8 @@
 import { expect, test } from 'bun:test';
+import { copy } from '../../shared/content';
+import { originals } from '../../shared/homepage';
 import { products } from '../../shared/products';
-import { copy } from '../src/content';
+import { groupScarves } from '../src/scarves';
 
 test('the catalogue has distinct original links, distinct photo references and both translations', () => {
   expect(new Set(products.map((product) => product.url)).size).toBe(products.length);
@@ -13,4 +15,16 @@ test('the catalogue has distinct original links, distinct photo references and b
       expect(product.story[language].trim()).not.toBe('');
     }
   }
+});
+
+test('one card per scarf preserves picture order even when other scarves appear in between', () => {
+  const first = originals.gallery[0]!;
+  const second = originals.gallery[1]!;
+  const detail = { ...first, photo: 'hem' };
+  const single = { ...second, photo: 'standalone', scarfId: undefined };
+  const cards = groupScarves([detail, second, first, single]);
+  expect(cards.map((card) => card.cover.photo)).toEqual(['hem', second.photo, 'standalone']);
+  expect(cards[0]?.pictures).toEqual([detail, first]);
+  expect(cards[0]?.product?.url).toBe(products[0].url);
+  expect(cards[2]?.product).toBeUndefined();
 });

@@ -1,12 +1,37 @@
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
+import { copy, type Language } from '../../shared/content';
+import type { Picture } from '../../shared/homepage';
 import { details, photoUrl } from '../../shared/photos';
-import type { Copy } from './content';
+
+function craftPicture({ picture, language }: { picture: Picture; language: Language }) {
+  const c = copy[language];
+  const original = details.find((item) => item.photo === picture.photo);
+  const title = picture.title[language];
+  return {
+    id: picture.photo,
+    photo: picture.photo,
+    title,
+    text: picture.text[language],
+    tab: original ? c[original.tab] : title,
+    alt: original ? c[`${original.id}Alt`] : title,
+    caption: original ? c[`${original.id}Caption`] : title,
+    spec: original ? c[`${original.id}Spec`] : undefined,
+    size: original?.size,
+  };
+}
 
 const maxZoom = 1.15;
 const minZoom = 1.01;
 
-function DetailImage({ detail, c }: { detail: (typeof details)[number]; c: Copy }) {
+function DetailImage({
+  detail,
+  c,
+}: {
+  detail: ReturnType<typeof craftPicture>;
+  c: (typeof copy)[Language];
+}) {
   const frame = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState<number>(detail.size ?? 0);
   const [scale, setScale] = useState(1);
   const [zoomed, setZoomed] = useState(false);
   useEffect(() => {
@@ -16,24 +41,31 @@ function DetailImage({ detail, c }: { detail: (typeof details)[number]; c: Copy 
       }
       const { width, height } = entry.contentRect;
       const fit = Math.min(width, height) * window.devicePixelRatio;
-      setScale(fit > 0 ? Math.max(1, Math.min(maxZoom, detail.size / fit)) : 1);
+      setScale(fit > 0 ? Math.max(1, Math.min(maxZoom, size / fit)) : 1);
     });
     observer.observe(frame.current!);
     return () => observer.disconnect();
-  }, [detail.size]);
+  }, [size]);
   return (
     <div className="detail-view">
       <div className="detail-image" ref={frame}>
         <img
           src={photoUrl(detail.photo)}
-          alt={c[`${detail.id}Alt`]}
+          alt={detail.alt}
+          onLoad={(event) => {
+            if (!detail.size) {
+              setSize(
+                Math.min(event.currentTarget.naturalWidth, event.currentTarget.naturalHeight),
+              );
+            }
+          }}
           width={detail.size}
           height={detail.size}
           style={{ transform: `scale(${zoomed ? scale : 1})`, objectPosition: 'center' }}
         />
       </div>
       <div className="image-tools">
-        <span>{c[`${detail.id}Caption`]}</span>
+        <span>{detail.caption}</span>
         <button
           type="button"
           hidden={scale <= minZoom}
@@ -48,11 +80,16 @@ function DetailImage({ detail, c }: { detail: (typeof details)[number]; c: Copy 
   );
 }
 
-export function Craft({ c }: { c: Copy }) {
+export function Craft({ language, pictures }: { language: Language; pictures: Picture[] }) {
+  const c = copy[language];
+  const tabs = pictures.map((picture) => craftPicture({ picture, language }));
   const [active, setActive] = useState(0);
-  const detail = details[active]!;
+  const detail = tabs[active];
+  if (!detail) {
+    return null;
+  }
   function navigate(event: KeyboardEvent<HTMLDivElement>) {
-    const count = details.length;
+    const count = tabs.length;
     const next = (active + 1) % count;
     const previous = (active + count - 1) % count;
     const keys: Record<string, number> = {
@@ -86,7 +123,7 @@ export function Craft({ c }: { c: Copy }) {
           </h2>
           <div className="craft-tabs" role="tablist" aria-label={c.craftTabs} onKeyDown={navigate}>
             {/* biome-ignore lint/complexity/useMaxParams: map provides the display order. */}
-            {details.map(({ id, tab }, i) => (
+            {tabs.map(({ id, tab }, i) => (
               <button
                 type="button"
                 key={id}
@@ -98,7 +135,7 @@ export function Craft({ c }: { c: Copy }) {
                 onClick={() => setActive(i)}
               >
                 <span>0{i + 1}</span>
-                <span>{c[tab]}</span>
+                <span>{tab}</span>
                 <span aria-hidden="true">↗</span>
               </button>
             ))}
@@ -109,9 +146,9 @@ export function Craft({ c }: { c: Copy }) {
             aria-labelledby={`tab-${detail.id}`}
             aria-live="polite"
           >
-            <h3 id="detail-title">{c[`${detail.id}Title`]}</h3>
-            <p id="detail-copy">{c[`${detail.id}Copy`]}</p>
-            <p className="detail-spec">{c[`${detail.id}Spec`]}</p>
+            <h3 id="detail-title">{detail.title}</h3>
+            <p id="detail-copy">{detail.text}</p>
+            {detail.spec && <p className="detail-spec">{detail.spec}</p>}
           </div>
         </div>
       </div>

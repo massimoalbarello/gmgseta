@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import type { Language } from '../content';
+import type { Language } from '../../../shared/content';
 import { Site } from '../site';
 
 export const Route = createFileRoute('/')({
@@ -13,6 +13,7 @@ function Home() {
   const navigate = Route.useNavigate();
   return (
     <Site
+      homepage={Route.useRouteContext().homepage}
       language={lang}
       onChange={(language) => {
         void navigate({

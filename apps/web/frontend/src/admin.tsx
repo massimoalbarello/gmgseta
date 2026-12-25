@@ -225,7 +225,8 @@ function Consent({
       <h1>Connect a client</h1>
       <p>
         <strong>{suggestion || 'This client'}</strong> will be able to view, download, upload,
-        rename and archive photographs. You can revoke access at any time.
+        rename and archive photographs. It can also publish pictures and bilingual text through
+        homepage collections. You can revoke access at any time.
       </p>
       <p className="identity">
         {verified ?? 'Unverified client. Only approve a connection you started.'}

@@ -10,8 +10,10 @@ import { createAuthDiscoveryController } from 'context-assets/routes/auth-discov
 import { registerAssetTools } from 'context-assets/routes/mcp/assets/tools.ts';
 import { AssetTransferCapabilities } from 'context-assets/routes/mcp/assets/transfer-capabilities.ts';
 import { createAssetTransferController } from 'context-assets/routes/mcp/assets/transfer-controller.ts';
+import { registerCollectionTools } from 'context-assets/routes/mcp/collections/tools.ts';
 import { createMcpController } from 'context-assets/routes/mcp/controller.ts';
 import type { AssetsServiceContract } from 'context-assets/services/assets/service.ts';
+import type { CollectionsServiceContract } from 'context-assets/services/collections/service.ts';
 import type { McpClientAuthorizationsServiceContract } from 'context-assets/services/mcp-client-authorizations/service.ts';
 import type { OwnerRegistrationServiceContract } from 'context-assets/services/owner-registration/service.ts';
 import { Elysia } from 'elysia';
@@ -33,6 +35,7 @@ export function connections({
   ownerRegistrationService,
   clientAuthorizationsService,
   assetsService,
+  collectionsService,
 }: {
   auth: Auth;
   baseUrl: URL;
@@ -40,6 +43,7 @@ export function connections({
   ownerRegistrationService: OwnerRegistrationServiceContract;
   clientAuthorizationsService: McpClientAuthorizationsServiceContract;
   assetsService: AssetsServiceContract;
+  collectionsService: CollectionsServiceContract;
 }) {
   // Context Use otherwise lets the first public visitor claim the instance.
   const protectedAuth: Auth = {
@@ -62,10 +66,17 @@ export function connections({
         { name: 'gmgseta', version: '1.0.0' },
         {
           instructions:
-            'Manage GMG Seta photographs. Upload JPEG, PNG or WebP images up to 10 MiB and 20 megapixels. The website selects photos in code by readableId.',
+            'Manage GMG Seta photographs. Upload JPEG, PNG or WebP images up to 10 MiB and 20 megapixels. Uploads are private. Only when explicitly asked to publish, use update_resource_collections with homepage-gallery, homepage-hero or homepage-craft and all four text fields title-it, text-it, title-en, text-en. Optional order sorts numerically, lowest first. In homepage-gallery share scarf-id to group photos under one cover. Removing membership unpublishes.',
         },
       );
       registerAssetTools({ server, principal, assetsService, transferCapabilities });
+      registerCollectionTools({
+        server,
+        principal,
+        collectionsService,
+        // The photograph library has no knowledge pages.
+        pagesService: { update: () => Promise.resolve({ state: 'not_found' as const }) },
+      });
       return server;
     },
   });

@@ -1,15 +1,18 @@
 import { useEffect, useState } from 'react';
+import { copy, type Language } from '../../shared/content';
+import type { Homepage } from '../../shared/homepage';
 import { heroPhoto, photoUrl } from '../../shared/photos';
 import { Collection } from './collection';
-import { copy, type Language } from './content';
 import { Craft } from './craft';
 
 const email = 'stylist@gmgseta.com';
 
 function Header({
+  homepage,
   language,
   onChange,
 }: {
+  homepage: Homepage;
   language: Language;
   onChange: (language: Language) => void;
 }) {
@@ -23,8 +26,8 @@ function Header({
   return (
     <header id="top" className="site-header">
       <nav id="navigation" className={open ? 'nav-left open' : 'nav-left'} aria-label={c.mainNav}>
-        <a href="#dettagli">{c.navCraft}</a>
-        <a href="#creazioni">{c.navCollection}</a>
+        {homepage.craft.length > 0 && <a href="#dettagli">{c.navCraft}</a>}
+        {homepage.gallery.length > 0 && <a href="#creazioni">{c.navCollection}</a>}
         <a className="mobile-bespoke" href="#su-misura">
           {c.navBespoke}
         </a>
@@ -69,9 +72,11 @@ function Header({
 }
 
 export function Site({
+  homepage,
   language,
   onChange,
 }: {
+  homepage: Homepage;
   language: Language;
   onChange: (language: Language) => void;
 }) {
@@ -82,22 +87,24 @@ export function Site({
   }, [language, c.title]);
   return (
     <>
-      <Header language={language} onChange={onChange} />
+      <Header homepage={homepage} language={language} onChange={onChange} />
       <main>
         <section className="hero" aria-labelledby="hero-title">
-          <figure className="hero-visual">
-            <img
-              src={photoUrl(heroPhoto)}
-              alt={c.heroAlt}
-              fetchPriority="high"
-              width="1772"
-              height="1772"
-            />
-            <figcaption>
-              <span>VINTAGE LAKE COMO</span>
-              <span>{c.heroImageLabel}</span>
-            </figcaption>
-          </figure>
+          {homepage.hero && (
+            <figure className="hero-visual">
+              <img
+                src={photoUrl(homepage.hero.photo)}
+                alt={homepage.hero.photo === heroPhoto ? c.heroAlt : homepage.hero.title[language]}
+                fetchPriority="high"
+                width="1772"
+                height="1772"
+              />
+              <figcaption>
+                <span>{homepage.hero.title[language]}</span>
+                <span>{homepage.hero.text[language]}</span>
+              </figcaption>
+            </figure>
+          )}
           <div className="hero-content">
             <p className="eyebrow">{c.heroEyebrow}</p>
             <h1 id="hero-title">
@@ -108,7 +115,16 @@ export function Site({
               {c.heroDescription[0]}
               <br /> {c.heroDescription[1]}
             </p>
-            <a className="text-link" href="#dettagli">
+            <a
+              className="text-link"
+              href={
+                homepage.craft.length
+                  ? '#dettagli'
+                  : homepage.gallery.length
+                    ? '#creazioni'
+                    : '#su-misura'
+              }
+            >
               <span>{c.heroCta}</span>
               <span aria-hidden="true">↘</span>
             </a>
@@ -124,12 +140,14 @@ export function Site({
             {c.manifestoCopy[0]}
             <br /> {c.manifestoCopy[1]}
           </p>
-          <a className="down-mark" href="#dettagli" aria-label={c.exploreDetails}>
-            ↓
-          </a>
+          {homepage.craft.length > 0 && (
+            <a className="down-mark" href="#dettagli" aria-label={c.exploreDetails}>
+              ↓
+            </a>
+          )}
         </section>
-        <Craft c={c} />
-        <Collection language={language} />
+        <Craft language={language} pictures={homepage.craft} />
+        <Collection language={language} pictures={homepage.gallery} />
         <section className="bespoke" id="su-misura" aria-labelledby="bespoke-title">
           <div className="bespoke-copy">
             <div className="bespoke-heading">

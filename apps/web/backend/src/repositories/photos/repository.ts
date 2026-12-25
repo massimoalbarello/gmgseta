@@ -8,7 +8,7 @@ export interface PhotoRepositoryContract {
   original(name: Photo): Promise<Blob | null>;
   store(input: { name: string; bytes: Uint8Array }): Promise<'ready' | 'conflict' | 'invalid'>;
   exists(name: Photo): Promise<boolean>;
-  content(name: Photo): Promise<Blob | null>;
+  content(name: string): Promise<Blob | null>;
 }
 
 // The site must serve originals before anyone registers a passkey. Creating the
@@ -58,9 +58,15 @@ export class PhotoRepository implements PhotoRepositoryContract {
     return result.state;
   }
   async exists(name: Photo) {
-    return Boolean(await this.assets.preview({ ownerId: await this.owner(), readableId: name }));
+    return Boolean(
+      await this.assets.preview({
+        ownerId: await this.owner(),
+        readableId: name,
+        includeArchived: true,
+      }),
+    );
   }
-  async content(name: Photo) {
+  async content(name: string) {
     const file = await this.assets.content({ ownerId: await this.owner(), readableId: name });
     return file?.asset.mediaType === 'image/jpeg' ? file.blob : null;
   }

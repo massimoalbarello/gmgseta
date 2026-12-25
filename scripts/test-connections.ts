@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
 import { type APIRequestContext, type Page, request } from 'playwright';
-import { publicPhotos } from '../apps/web/shared/photos';
+import { originalPhotos } from '../apps/web/shared/photos';
+import { products } from '../apps/web/shared/products';
 import { sampleJpeg } from '../apps/web/test/fixtures';
 
 const callback = 'http://127.0.0.1/callback';
@@ -148,18 +149,24 @@ async function uploadPhoto({
   assert.deepEqual(tools.result.tools.map((tool: { name: string }) => tool.name).sort(), [
     'archive_asset',
     'create_asset_upload',
+    'create_collection',
     'list_assets',
+    'list_collections',
+    'query_collection',
     'read_asset',
+    'read_collection',
     'update_asset',
+    'update_collection',
+    'update_resource_collections',
   ]);
   const photos = await call({
     method: 'tools/call',
-    params: { name: 'list_assets', arguments: { limit: publicPhotos.length } },
+    params: { name: 'list_assets', arguments: { limit: originalPhotos.length } },
   });
   const library = (await photos.json()).result.structuredContent.items;
   assert.deepEqual(
     library.map((item: { readableId: string }) => item.readableId).sort(),
-    [...publicPhotos].sort(),
+    [...originalPhotos].sort(),
   );
   const issued = await call({
     method: 'tools/call',
@@ -177,7 +184,136 @@ async function uploadPhoto({
   const replay = await client.put(transfer.url, options);
   assert.equal(replay.status(), notFound);
   assert.equal((await client.get(`${origin}/assets/unused-shot.jpg`)).status(), notFound);
-  return list;
+  const tool = async ({
+    name,
+    args,
+    expectedError,
+  }: {
+    name: string;
+    args: object;
+    expectedError?: string;
+  }) => {
+    const response = await call({ method: 'tools/call', params: { name, arguments: args } });
+    const { result } = await response.json();
+    if (expectedError) {
+      assert.ok(result.isError);
+      assert.equal(result.structuredContent.error.code, expectedError);
+    } else {
+      assert.ok(!result.isError, JSON.stringify(result.content));
+    }
+    return result.structuredContent;
+  };
+  return { list, tool };
+}
+
+async function checkGrouping({
+  page,
+  update,
+}: {
+  page: Page;
+  update: (collections: object) => Promise<unknown>;
+}) {
+  const scarf = products[0];
+  const cards = page.locator('.products .product');
+  const dialog = page.getByRole('dialog');
+  await update({ 'homepage-gallery': { 'scarf-id': scarf.photo, order: '11' } });
+  await page.reload();
+  await cards.first().getByText('2 photos').waitFor();
+  assert.equal(await cards.count(), products.length);
+  await cards.first().click();
+  await dialog.getByRole('heading', { name: scarf.title }).waitFor();
+  await dialog.getByRole('button', { name: 'Next photo' }).click();
+  await dialog.getByRole('heading', { name: 'Silk waves' }).waitFor();
+  await dialog.getByText('Como silk').waitFor();
+  assert.equal(await dialog.locator('img').getAttribute('src'), '/assets/unused-shot.jpg');
+  assert.equal(await dialog.getByRole('link').getAttribute('href'), scarf.url);
+  await page.keyboard.press('ArrowLeft');
+  await dialog.getByRole('heading', { name: scarf.title }).waitFor();
+  await page.keyboard.press('Escape');
+
+  await update({ 'homepage-gallery': { order: '2' } });
+  await page.reload();
+  await cards.first().getByText('Silk waves').waitFor();
+  await cards.first().click();
+  await dialog.getByRole('button', { name: 'Next photo' }).click();
+  await dialog.getByRole('heading', { name: scarf.title }).waitFor();
+  await page.keyboard.press('Escape');
+
+  await update({ 'homepage-gallery': { 'scarf-id': null, order: '15' } });
+  await page.reload();
+  await cards.nth(1).getByText('Silk waves').waitFor();
+  assert.equal(await cards.count(), products.length + 1);
+}
+
+async function checkPublishing({
+  page,
+  origin,
+  tool,
+}: {
+  page: Page;
+  origin: string;
+  tool: Awaited<ReturnType<typeof uploadPhoto>>['tool'];
+}) {
+  const collections = await tool({ name: 'list_collections', args: {} });
+  assert.deepEqual(collections.items.map((row: { readableId: string }) => row.readableId).sort(), [
+    'homepage-craft',
+    'homepage-gallery',
+    'homepage-hero',
+  ]);
+  const address = 'context-use://asset/unused-shot';
+  const update = (collections: object) =>
+    tool({
+      name: 'update_resource_collections',
+      args: { address, collections, changeMessage: 'Test bilingual publishing' },
+    });
+  const photoUrl = `${origin}/assets/unused-shot.jpg`;
+  const item = {
+    'title-it': 'Onde di seta',
+    'text-it': 'Seta di Como',
+    'title-en': 'Silk waves',
+    'text-en': 'Como silk',
+  };
+  await update({ 'homepage-gallery': { ...item, 'text-en': ' ' } });
+  assert.equal((await page.request.get(photoUrl)).status(), notFound);
+  assert.ok(
+    !(await (await page.request.get(`${origin}/api/homepage`)).text()).includes('unused-shot'),
+  );
+  await update({ 'homepage-gallery': { 'text-en': item['text-en'] } });
+  await page.goto(origin);
+  const card = page.getByRole('button', { name: 'Scopri Onde di seta' });
+  await card.getByText('Seta di Como').waitFor();
+  await card.scrollIntoViewIfNeeded();
+  await card.locator('img').evaluate((img: HTMLImageElement) => img.decode());
+  await page.getByRole('button', { name: 'EN', exact: true }).click();
+  await page.getByRole('button', { name: 'Explore Silk waves' }).click();
+  await page.getByRole('dialog', { name: 'Silk waves' }).getByText('Como silk').waitFor();
+  await page.keyboard.press('Escape');
+  await tool({
+    name: 'archive_asset',
+    args: { address, changeMessage: 'Check published photo protection' },
+    expectedError: 'resource_published',
+  });
+  await checkGrouping({ page, update });
+  const edited = 'Changed </script><script>window.injected=true</script>';
+  await update({
+    'homepage-gallery': { 'text-en': edited },
+    'homepage-hero': item,
+    'homepage-craft': item,
+  });
+  await page.reload();
+  await page.getByText(edited, { exact: true }).first().waitFor();
+  await page.getByRole('tab', { name: /Silk waves/ }).click();
+  await page.getByRole('tabpanel').getByText('Como silk').waitFor();
+  assert.equal(
+    await page.locator('.hero-visual img').getAttribute('src'),
+    '/assets/unused-shot.jpg',
+  );
+  assert.equal(await page.evaluate(() => 'injected' in window), false);
+  await update({ 'homepage-gallery': null, 'homepage-craft': null, 'homepage-hero': null });
+  assert.equal((await page.request.get(photoUrl)).status(), notFound);
+  await page.reload();
+  await page.getByRole('heading', { name: 'A thread of beauty.' }).waitFor();
+  assert.equal(await page.locator('img[src*="unused-shot"]').count(), 0);
 }
 
 export async function testConnections(input: Check) {
@@ -187,7 +323,8 @@ export async function testConnections(input: Check) {
   await registerOwner(input);
   await using client = await request.newContext();
   const access = await connect({ ...input, client });
-  const list = await uploadPhoto({ client, origin, access });
+  const { list, tool } = await uploadPhoto({ client, origin, access });
+  await checkPublishing({ page, origin, tool });
   await page.goto(`${origin}/admin`);
   await page.getByText('Studio client').waitFor();
   await page.getByText(`${origin}/mcp`).waitFor();

@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { encode } from 'jpeg-js';
-import { publicPhotos } from '../shared/photos';
+import { originalPhotos } from '../shared/photos';
 
 export function sampleJpeg(shade = 100) {
   const width = 16;
@@ -11,7 +11,7 @@ export function sampleJpeg(shade = 100) {
 }
 export async function createFixtures(folder: string) {
   const bytes = sampleJpeg();
-  for (const name of publicPhotos) {
+  for (const name of originalPhotos) {
     await Bun.write(join(folder, 'assets', `${name}.jpg`), bytes);
   }
 }

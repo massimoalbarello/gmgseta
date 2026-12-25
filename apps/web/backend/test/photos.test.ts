@@ -25,9 +25,6 @@ test('MCP photo writes reject invalid files and protect images referenced by the
     expect(
       (await assets.create({ ...input, name: heroPhoto.replaceAll('-', ' '), file: image })).state,
     ).toBe('invalid');
-    expect((await assets.archive({ ...input, readableId: heroPhoto })).state).toBe(
-      'resource_published',
-    );
   } finally {
     await db.close();
     await rm(dataFolder, { recursive: true, force: true });

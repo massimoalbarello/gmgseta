@@ -7,16 +7,16 @@ export const details = [
   { id: 'print', tab: 'tabPrint', photo: 'craft-double-face-original', size: 2560 },
 ] as const;
 
-// Only photos actually used by this build are available on the public site.
-export const publicPhotos = [
+// Seed identifiers also bound the local JPEGs eligible for import.
+export const originalPhotos = [
   heroPhoto,
   ...details.map((detail) => detail.photo),
   ...products.map((product) => product.photo),
 ] as const;
-export type Photo = (typeof publicPhotos)[number];
-export function photoUrl(name: Photo) {
+export type Photo = (typeof originalPhotos)[number];
+export function photoUrl(name: string) {
   return `/assets/${name}.jpg`;
 }
-export function publicPhoto(value: string) {
-  return publicPhotos.find((name) => name === value);
+export function originalPhoto(value: string) {
+  return originalPhotos.find((name) => name === value);
 }

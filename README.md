@@ -2,17 +2,30 @@
 
 [Website](https://gmgseta-7fvmjn.nibrun.app) · [English](https://gmgseta-7fvmjn.nibrun.app/?lang=en) · [Deployments](https://github.com/massimoalbarello/gmgseta/actions/workflows/deploy.yml)
 
-Built on the [Bun full-stack template](https://github.com/massimoalbarello/bun-full-stack-template). The custom React site uses TanStack Router and pre-renders both languages. Elysia serves images from Context Use on the persistent volume. No face model, sync workers or visitor tracking run.
+Built on the [Bun full-stack template](https://github.com/massimoalbarello/bun-full-stack-template). The custom React site uses TanStack Router and renders the selected language on the server for each visit. Elysia serves images from Context Use on the persistent volume. No face model, sync workers or visitor tracking run.
 
 ## Run locally
 
 Use Bun 1.4.0 and Node 24. From the repository root, run `bun install --frozen-lockfile`, then `bun run dev` and open [localhost:5173](http://localhost:5173). To preview the layout with disposable sample images on separate ports, run `bun run dev:isolated`.
 
-## Choose pictures
+## Publish pictures
 
-- In [products.ts](apps/web/shared/products.ts), each scarf has a `photo`, dimensions, copy and a shop link. Move a whole entry to change the collection order. The card and its detail view share the same product.
-- In [photos.ts](apps/web/shared/photos.ts), `heroPhoto` sets the opening image. Each craft tab has its own `photo` and size. Check the dimensions and both languages’ alt text when changing a subject.
-- Only named photos referenced by the deployed code are public. Upload order has no effect. Revert the code change to return to a previous selection.
+Uploads are private. Ask an approved MCP client to add the photo to a website collection using `update_resource_collections`. Set the four text properties on the photo in that collection. Both titles (`title-it`, `title-en`) and descriptions (`text-it`, `text-en`) must contain text for the photo to appear. Each collection can use different copy for the same file.
+
+| Collection | Where the photo appears |
+| --- | --- |
+| `homepage-gallery` | One card per scarf. Open a card to browse all its pictures. |
+| `homepage-hero` | The first eligible photo appears at the top of the page. |
+| `homepage-craft` | One tab per photo in the craftsmanship section. |
+
+Two optional properties control the layout.
+
+- `order` is a text field sorted numerically, lowest first. Leave gaps like `10`, `20`, `30` so you can insert a photo at `15`. Blank or invalid values follow numbered photos. Ties show the newest upload first.
+- `scarf-id` groups photos in `homepage-gallery`. Give the front, back and hem the same ID, such as `hot-air-balloons`, and orders `10`, `11` and `12`. The first picture supplies the cover, card position and card copy. Each picture keeps its own title and description inside the card. Leave the ID blank for a standalone picture.
+
+For example, ask your client to “Add this detail to Burgundy Blossom in homepage-gallery. Use scarf-id collection-blossom, order 11, title-it Orlo, text-it Un bordo cucito a mano, title-en Hem and text-en A hand-sewn edge.” The original has order 10 and stays on the cover.
+
+Changes appear on the next page load without a deployment. To unpublish, set that collection's membership to `null`. Remove the photo from every website collection before archiving it. The original catalogue appears until the first client approval initializes the collections. Reconnecting preserves edits and empty collections.
 
 ## Connect an MCP client
 
@@ -25,7 +38,7 @@ Use Bun 1.4.0 and Node 24. From the repository root, run `bun install --frozen-l
 
 Ask the connected client to upload the file with a descriptive name. Context Use's `create_asset_upload` returns the single-use upload request. The client sends the raw bytes with the supplied headers and returns the asset's `readableId`. There is no separate site upload key. Keep transfer headers private.
 
-Use a JPEG, PNG or WebP up to 10 MiB and 20 megapixels. The server converts it to JPEG. To show it on the website, use its `readableId` in the relevant product or photo entry, then open a pull request. Published names are reserved and the corresponding assets cannot be archived while in use. The other MCP tools are `list_assets`, `read_asset`, `update_asset` and `archive_asset`.
+Use a JPEG, PNG or WebP up to 10 MiB and 20 megapixels. The server converts it to JPEG. Use `list_collections` and `query_collection` to find existing scarf IDs and positions before publishing.
 
 The site imports original JPEGs from `/app/data/assets/` on Nibrun. Approving a client also imports any remaining referenced originals into the owner's library. For local preview, place originals in the ignored `apps/web/data/assets/` directory. Back up the entire `data` directory together, including the SQLite database, object store and private authentication secret in `gmg-photos/`.
 
@@ -33,9 +46,9 @@ The site imports original JPEGs from `/app/data/assets/` on Nibrun. Approving a 
 
 | Change | Source |
 | --- | --- |
-| Italian and English copy | [content.ts](apps/web/frontend/src/content.ts) |
-| Designs, sizes, stories and product links | [products.ts](apps/web/shared/products.ts) |
-| Hero, craft photos and public URLs | [photos.ts](apps/web/shared/photos.ts) |
+| Site copy and initial craft descriptions | [content.ts](apps/web/shared/content.ts) |
+| Original scarf IDs, initial stories, sizes and shop links | [products.ts](apps/web/shared/products.ts) |
+| Original photo IDs and public URLs | [photos.ts](apps/web/shared/photos.ts) |
 | Landing page, navigation and contacts | [site.tsx](apps/web/frontend/src/site.tsx) |
 | Craft details and gallery | [craft.tsx](apps/web/frontend/src/craft.tsx) and [collection.tsx](apps/web/frontend/src/collection.tsx) |
 | Routes | [routes](apps/web/frontend/src/routes) |
@@ -43,7 +56,7 @@ The site imports original JPEGs from `/app/data/assets/` on Nibrun. Approving a 
 
 Git and CI exclude image files.
 
-The [asset adapter](apps/web/backend/src/repositories/photos/repository.ts) and [MCP routes](apps/web/backend/src/routes/mcp/controller.ts) use the pinned internal modules shipped by `@context-use/context-use`. Check the import mapping, storage, migrations and OAuth browser tests on upgrades. Only asset tools are registered. No public Context Use site, knowledge tools, face model or sync workers are mounted.
+The [asset adapter](apps/web/backend/src/repositories/photos/repository.ts) and [MCP routes](apps/web/backend/src/routes/mcp/controller.ts) use the pinned internal modules shipped by `@context-use/context-use`. Check the import mapping, storage, migrations and OAuth browser tests on upgrades. Only asset and collection tools are registered. No public Context Use site, knowledge tools, face model or sync workers are mounted.
 
 ## Check and deploy
 
@@ -56,4 +69,4 @@ bunx playwright install chromium
 bun run test:browser --compiled
 ```
 
-Open a pull request against `main`. CI generates temporary test photos and verifies the Linux executable with Chromium, including passkey enrollment, OAuth approval and denial, private upload and client revocation. The production environment allows only `main`. Successful pushes deploy the checked binary via GitHub OIDC and verify the live revision, both languages and every photo referenced by the build.
+Open a pull request against `main`. CI generates temporary test photos and verifies the Linux executable with Chromium, including passkey enrollment, OAuth approval and denial, private upload, bilingual publishing, ordering, grouping, removal and client revocation. The production environment allows only `main`. Successful pushes deploy the checked binary via GitHub OIDC and verify the live revision, both languages and every photo currently displayed.

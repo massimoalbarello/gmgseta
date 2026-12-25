@@ -7,7 +7,7 @@
     "dev:server": "bun run scripts/dev.ts",
     "dev:client": "bun --bun vite --config frontend/vite.config.ts",
     "build": "bun run scripts/build.ts",
-    "build:client": "bun --bun vite build --config frontend/vite.config.ts && bun run scripts/prerender.tsx",
+    "build:client": "bun --bun vite build --config frontend/vite.config.ts",
     "deploy": "bun run scripts/deploy.ts",
     "check:types": "bun run --bun tsc",
     "test": "bun test backend/test",
