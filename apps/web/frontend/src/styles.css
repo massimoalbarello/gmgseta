@@ -1585,18 +1585,6 @@ footer:has(.footer-art) {
   .atelier-story:has(.studio[data-visible="true"]) .manifesto-copy {
     animation-delay: 0.24s;
   }
-  .studio[data-visible="true"] .studio-track {
-    animation: unveil 1.15s cubic-bezier(0.2, 0.65, 0.3, 1);
-  }
-  @keyframes unveil {
-    from {
-      clip-path: inset(0 12% 0 0);
-      opacity: 0.35;
-    }
-    to {
-      clip-path: inset(0);
-    }
-  }
   .studio-caption {
     animation: reveal 0.6s ease-out;
   }
