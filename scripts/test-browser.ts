@@ -1,10 +1,29 @@
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
-import { chromium } from 'playwright';
+import { chromium, type Page } from 'playwright';
 import { heroPhoto, photoUrl } from '../apps/web/shared/photos';
 import { products as catalogue } from '../apps/web/shared/products';
 import { startIsolatedApp } from './isolated-app';
 import { testConnections } from './test-connections';
+
+async function checkPublicPage(page: Page) {
+  assert.equal(
+    await page.locator('a[href*="/admin"], form[action*="/admin"], [formaction*="/admin"]').count(),
+    0,
+  );
+  assert.equal(await page.getByRole('button', { name: /admin|dashboard|mcp/i }).count(), 0);
+  const adminRequests = await page.evaluate(() =>
+    performance
+      .getEntriesByType('resource')
+      .map((entry) => new URL(entry.name).pathname)
+      .filter((path) =>
+        /^\/(?:admin|bundles\/admin-|src\/admin\.|api\/(?:auth|mcp|owner-registration)|mcp)/.test(
+          path,
+        ),
+      ),
+  );
+  assert.deepEqual(adminRequests, []);
+}
 
 const browser = await chromium.launch();
 const desktop = { width: 1440, height: 900 };
@@ -30,11 +49,13 @@ try {
   await page.waitForURL(/lang=it/);
   await page.getByRole('heading', { name: 'Il filo della bellezza.' }).waitFor();
   await page.evaluate(() => document.fonts.ready);
+  await checkPublicPage(page);
   await page.screenshot({ path: 'artifacts/desktop.png' });
   await page.getByRole('button', { name: 'EN', exact: true }).click();
   await page.waitForURL(/lang=en/);
   await page.reload();
   await page.getByRole('heading', { name: 'A thread of beauty.' }).waitFor();
+  await checkPublicPage(page);
   const tabs = page.getByRole('tab');
   await tabs.first().click();
   await page.keyboard.press('ArrowRight');
@@ -64,12 +85,15 @@ try {
   }
   await page.evaluate(() => Promise.all(Array.from(document.images, (img) => img.decode())));
   await page.setViewportSize(mobile);
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  await checkPublicPage(page);
   await page.goto(app.origin);
   await page.waitForURL(/lang=it/);
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: 'artifacts/mobile.png' });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.getByRole('button', { name: 'Apri menu' }).click();
+  await checkPublicPage(page);
   await page.getByRole('link', { name: 'Su misura ↗' }).click();
   await page.waitForURL(/#su-misura$/);
   assert.equal(
@@ -81,6 +105,7 @@ try {
   await page.goto(app.origin);
   await page.locator(`img[src="${photoUrl(heroPhoto)}"]`).waitFor();
   assert.equal(await page.locator('img[src*="unused-shot"]').count(), 0);
+  await checkPublicPage(page);
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

@@ -27,6 +27,12 @@ test('standalone binary embeds both languages and reopens its external photo lib
     const english = await (await app.request({ path: '/?lang=en' })).text();
     expect(english).toContain('A thread of');
     expect(english).toContain('lang="en"');
+    for (const html of [home, english]) {
+      expect(html).not.toContain('/admin');
+    }
+    const admin = await app.request({ path: '/admin' });
+    expect(admin.headers.get('cache-control')).toBe('no-store');
+    expect(await admin.text()).toContain('noindex');
     const files = new Set(
       [...home.matchAll(/(?:src|href)="(\/(?:assets|bundles)\/[^"]+)"/g)].map((match) => match[1]!),
     );

@@ -6,8 +6,8 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { createFileRoute } from '@tanstack/react-router';
 import { useState } from 'react';
+import { createRoot } from 'react-dom/client';
 import {
   clientOptions,
   dashboardOptions,
@@ -15,10 +15,11 @@ import {
   revoke,
   signIn,
   signOut,
-} from '../queries/connections';
-import '../admin.css';
+} from './queries/connections';
+import './styles.css';
+import './admin.css';
 
-export const Route = createFileRoute('/admin')({ component: Admin });
+createRoot(document.getElementById('root')!).render(<Admin />);
 
 function Admin() {
   const [client] = useState(() => new QueryClient());
