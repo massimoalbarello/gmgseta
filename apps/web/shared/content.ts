@@ -43,7 +43,7 @@ export const copy = {
     capacity:
       'Seguiamo ogni fase in Italia, dal primo campione alla produzione in piccole o grandi serie.',
     enquiries: 'Per ordini, preventivi e informazioni, scrivete a Miriam.',
-    personalizedTitle: 'Sciarpe personalizzate',
+    personalizedTitle: 'Accessori personalizzati',
     personalizedCopy:
       'Partiamo da un disegno del vostro ufficio stile oppure creiamo insieme una fantasia esclusiva per la vostra collezione. Con voi scegliamo il tessuto, le varianti di colore e le finiture.',
     occasions:
@@ -137,7 +137,7 @@ export const copy = {
     capacity:
       'We handle every stage in Italy, from the first sample to small or large production runs.',
     enquiries: 'Contact Miriam for orders, quotes and enquiries.',
-    personalizedTitle: 'Custom scarves',
+    personalizedTitle: 'Custom accessories',
     personalizedCopy:
       'We can work from your design team’s artwork or develop an exclusive print together for your collection. We help you choose the fabric, colourways and finishing details.',
     occasions: 'We also make accessories for corporate gifts and events, with custom packaging.',

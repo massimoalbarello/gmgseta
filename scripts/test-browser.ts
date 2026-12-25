@@ -182,7 +182,7 @@ try {
   await page.getByRole('button', { name: 'Zoom out', pressed: true }).waitFor();
   await tabs.last().click();
   await page.getByRole('tabpanel').getByText('Two sides, two colourways.').waitFor();
-  await page.getByRole('heading', { name: 'Custom scarves' }).waitFor();
+  await page.getByRole('heading', { name: 'Custom accessories' }).waitFor();
   await page.getByText('Each piece carries your own label.', { exact: false }).waitFor();
   await page.getByRole('heading', { name: 'Production for fashion brands' }).waitFor();
   await checkStudioScroll(page);
@@ -241,7 +241,7 @@ try {
   await checkPublicPage(page);
   await page.getByRole('navigation').getByRole('link', { name: 'Per le aziende' }).click();
   await page.waitForURL(/#su-misura$/);
-  await page.getByRole('heading', { name: 'Sciarpe personalizzate' }).waitFor();
+  await page.getByRole('heading', { name: 'Accessori personalizzati' }).waitFor();
   for (const email of ['stylist', 'miriam', 'info']) {
     const address = `${email}@gmgseta.com`;
     assert.equal(
