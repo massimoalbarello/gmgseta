@@ -635,12 +635,16 @@ html:has(.cover-view[open]) {
   color: #e5c7a6;
 }
 .craft-tabs {
-  display: flex;
-  gap: 8px 26px;
-  flex-wrap: wrap;
+  --tab-gap: 26px;
+  text-wrap: balance;
   margin: 40px 0 32px;
 }
+.craft-tabs button:not(:last-child) {
+  margin-inline-end: var(--tab-gap);
+}
 .craft-tabs button {
+  display: inline-block;
+  max-width: calc(100% - var(--tab-gap));
   min-height: 44px;
   font-size: 13px;
   border-bottom: 1px solid transparent;
@@ -1057,7 +1061,7 @@ footer {
   }
 
   .craft-tabs {
-    gap: 4px 16px;
+    --tab-gap: 16px;
     margin: 20px 0;
   }
   .craft-tabs button {
@@ -1270,7 +1274,6 @@ footer {
   }
   .craft-tabs {
     margin: 0;
-    gap: 0 16px;
   }
   .craft-tabs button {
     font-size: 11px;
