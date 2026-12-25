@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
+import { heroPhoto, photoUrl } from '../apps/web/shared/photos';
+import { products as catalogue } from '../apps/web/shared/products';
 import { sampleJpeg } from '../apps/web/test/fixtures';
 import { startIsolatedApp } from './isolated-app';
 
 const browser = await chromium.launch();
 const desktop = { width: 1440, height: 900 };
 const mobile = { width: 390, height: 844 };
-const collectionSize = 9;
+const notFound = 404;
 const errors: string[] = [];
 const app = await startIsolatedApp({ compiled: Bun.argv.includes('--compiled') }).catch(
   async (error) => {
@@ -42,7 +44,12 @@ try {
   await tabs.last().click();
   await page.getByRole('tabpanel').getByText('Two sides, two colourways.').waitFor();
   const products = page.getByRole('button', { name: /^Explore / });
-  assert.equal(await products.count(), collectionSize);
+  assert.deepEqual(
+    await products
+      .locator('img')
+      .evaluateAll((images) => images.map((image) => image.getAttribute('src'))),
+    catalogue.map((product) => photoUrl(product.photo)),
+  );
   for (const product of await products.all()) {
     const title = await product.getByRole('heading').innerText();
     await product.click();
@@ -69,27 +76,18 @@ try {
     await page.getByRole('link', { name: /Parliamo del vostro progetto/ }).getAttribute('href'),
     'mailto:stylist@gmgseta.com',
   );
-  {
-    await page.goto(new URL('/manage', app.origin).href);
-    await page.getByLabel('Access token').fill(app.token);
-    await page.getByRole('button', { name: 'Open library' }).click();
-    const hero = page.getByRole('article').filter({ hasText: 'silk detail' });
-    const original = await hero.getByRole('img').getAttribute('src');
-    const shade = 200;
-    await hero
-      .getByLabel('Choose photo for silk-detail')
-      .setInputFiles({ name: 'new.jpg', mimeType: 'image/jpeg', buffer: sampleJpeg(shade) });
-    await hero.getByRole('button', { name: 'Publish photo' }).click();
-    await hero.getByText('Previous versions').click();
-    assert.notEqual(await hero.getByRole('img').getAttribute('src'), original);
-    await hero
-      .getByRole('button', { name: /Restore/ })
-      .first()
-      .click();
-    await hero.locator(`img[src="${original}"]`).waitFor();
-    await page.getByRole('button', { name: 'Sign out' }).click();
-    await page.getByLabel('Access token').waitFor();
-  }
+  const upload = await page.request.post(new URL('/api/photos/unused-shot', app.origin).href, {
+    headers: { authorization: `Bearer ${app.token}` },
+    multipart: { file: { name: 'new.jpg', mimeType: 'image/jpeg', buffer: sampleJpeg() } },
+  });
+  assert.ok(upload.ok());
+  assert.equal(
+    (await page.request.get(new URL('/assets/unused-shot.jpg', app.origin).href)).status(),
+    notFound,
+  );
+  await page.reload();
+  await page.locator(`img[src="${photoUrl(heroPhoto)}"]`).waitFor();
+  assert.equal(await page.locator('img[src*="unused-shot"]').count(), 0);
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

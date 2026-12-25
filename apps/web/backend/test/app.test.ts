@@ -16,10 +16,9 @@ test('only hashed bundles are immutable and missing resources never return landi
     frontend,
     revision: 'test',
     photos: {
-      list: () => Promise.resolve([]),
+      list: () => Promise.resolve({ items: [], total: 0 }),
       read: () => Promise.resolve(null),
-      upload: () => Promise.resolve(false),
-      restore: () => Promise.resolve(false),
+      upload: () => Promise.resolve('invalid'),
     },
   });
   const request = (path: string) => app.handle(new Request(`http://localhost${path}`));
@@ -29,6 +28,8 @@ test('only hashed bundles are immutable and missing resources never return landi
     '/api/auth/get-session',
     '/assets/missing.jpg',
     '/admin',
+    '/manage',
+    '/manage.html',
   ]) {
     expect((await request(path)).status, path).toBe(notFound);
   }

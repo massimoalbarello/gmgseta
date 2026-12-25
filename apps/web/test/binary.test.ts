@@ -3,6 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { startBinary } from '@repo/build-tools/binary-check';
+import { heroPhoto, photoUrl } from '../shared/photos';
 import { createFixtures, sampleJpeg } from './fixtures';
 
 test('standalone binary embeds both languages and reopens its external photo library', async () => {
@@ -29,7 +30,7 @@ test('standalone binary embeds both languages and reopens its external photo lib
     const files = new Set(
       [...home.matchAll(/(?:src|href)="(\/(?:assets|bundles)\/[^"]+)"/g)].map((match) => match[1]!),
     );
-    expect(files.has('/assets/silk-detail.jpg')).toBe(true);
+    expect(files.has(photoUrl(heroPhoto))).toBe(true);
     expect([...files].some((path) => path.endsWith('.js'))).toBe(true);
     for (const path of files) {
       const response = await app.request({ path });
@@ -44,7 +45,7 @@ test('standalone binary embeds both languages and reopens its external photo lib
     await app.stop();
     await rm(join(dataFolder, 'assets'), { recursive: true });
     await using restarted = await startBinary(config);
-    const photo = await restarted.request({ path: '/assets/silk-detail.jpg' });
+    const photo = await restarted.request({ path: photoUrl(heroPhoto) });
     expect(await photo.bytes()).toEqual(new Uint8Array(sampleJpeg()));
     await restarted.stop();
   } finally {

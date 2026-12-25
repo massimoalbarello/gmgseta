@@ -2,7 +2,7 @@ import { Elysia, redirect } from 'elysia';
 import { photoController } from '#backend/routes/api/photos/controller.ts';
 import type { FrontendAssetsServiceContract } from '#backend/services/frontend-assets/service.ts';
 import type { PhotoServiceContract } from '#backend/services/photos/service.ts';
-import { photoPosition } from '../../shared/photos';
+import { publicPhoto } from '../../shared/photos';
 
 export function createApp({
   frontend,
@@ -24,17 +24,11 @@ export function createApp({
     .use(photoController({ photos, token }))
     .get('/index.html', ({ query }) => redirect(query.lang === 'en' ? '/?lang=en' : '/'))
     .get('/en.html', () => redirect('/?lang=en'))
-    .get('/manage.html', () => redirect('/manage'))
-    .get(
-      '/manage',
-      ({ status }) =>
-        routes.get('/manage.html')?.clone() ?? status('Not Found', { error: 'Not Found' }),
-    )
     .get('/*', async ({ path, query, status }) => {
       const match = /^\/assets\/([a-z0-9-]+)\.jpg$/.exec(path);
       if (match) {
-        const position = photoPosition(match[1]!);
-        const photo = position && (await photos.read(position));
+        const name = publicPhoto(match[1]!);
+        const photo = name && (await photos.read(name));
         if (!photo) {
           return status('Not Found', { error: 'Not Found' });
         }

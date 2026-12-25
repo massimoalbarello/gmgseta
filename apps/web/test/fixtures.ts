@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { encode } from 'jpeg-js';
-import { positions } from '../shared/photos';
+import { publicPhotos } from '../shared/photos';
 
 export function sampleJpeg(shade = 100) {
   const width = 16;
@@ -11,7 +11,7 @@ export function sampleJpeg(shade = 100) {
 }
 export async function createFixtures(folder: string) {
   const bytes = sampleJpeg();
-  for (const position of positions) {
-    await Bun.write(join(folder, 'assets', `${position}.jpg`), bytes);
+  for (const name of publicPhotos) {
+    await Bun.write(join(folder, 'assets', `${name}.jpg`), bytes);
   }
 }

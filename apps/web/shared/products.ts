@@ -1,9 +1,8 @@
-import { photos, photoUrl } from '../../shared/photos';
 export const products = [
   {
     title: 'Burgundy Blossom',
     url: 'https://www.gmgseta.com/prodotto/foulard-burgundy-blossom/',
-    image: photoUrl(photos.blossom),
+    photo: 'collection-blossom',
     size: '90 × 90 cm',
     material: 'silk',
     finish: 'handHem',
@@ -17,7 +16,7 @@ export const products = [
   {
     title: 'Blue Flora Waves',
     url: 'https://www.gmgseta.com/prodotto/scarf-foulard-blue-flora-waves/',
-    image: photoUrl(photos.blue),
+    photo: 'collection-blue',
     size: '90 × 90 cm',
     material: 'silk',
     finish: 'handHem',
@@ -31,7 +30,7 @@ export const products = [
   {
     title: 'Chocolate Pop Art',
     url: 'https://www.gmgseta.com/prodotto/scarf-foulard-chocolate-pop-art/',
-    image: photoUrl(photos.pop),
+    photo: 'collection-pop',
     size: '90 × 90 cm',
     material: 'silk',
     finish: 'handHem',
@@ -45,7 +44,7 @@ export const products = [
   {
     title: 'Paisley',
     url: 'https://www.gmgseta.com/prodotto/foulard-paisley-scarf-print-silk-twill/',
-    image: photoUrl(photos.paisley),
+    photo: 'collection-paisley',
     size: '90 × 90 cm',
     material: 'silk',
     finish: 'handHem',
@@ -59,7 +58,7 @@ export const products = [
   {
     title: 'Portals',
     url: 'https://www.gmgseta.com/prodotto/scarf-maxi-foulard-portals/',
-    image: photoUrl(photos.portals),
+    photo: 'collection-portals',
     size: '140 × 140 cm',
     material: 'woolSilk',
     finish: 'handFringe',
@@ -73,7 +72,7 @@ export const products = [
   {
     title: 'Cathedral',
     url: 'https://www.gmgseta.com/prodotto/scarf-maxi-foulard-cathedral/',
-    image: photoUrl(photos.cathedral),
+    photo: 'collection-cathedral',
     size: '140 × 140 cm',
     material: 'woolSilk',
     finish: 'handFringe',
@@ -87,7 +86,7 @@ export const products = [
   {
     title: 'Circle Time',
     url: 'https://www.gmgseta.com/prodotto/scarf-maxi-foulard-circle-time/',
-    image: photoUrl(photos.circle),
+    photo: 'collection-circle',
     size: '140 × 140 cm',
     material: 'woolSilk',
     finish: 'handFringe',
@@ -101,7 +100,7 @@ export const products = [
   {
     title: 'Marble',
     url: 'https://www.gmgseta.com/prodotto/scarf-maxi-foulard-marbre/',
-    image: photoUrl(photos.marble),
+    photo: 'collection-marble',
     size: '140 × 140 cm',
     material: 'modalSilkLurex',
     finish: 'handFringeHem',
@@ -115,7 +114,7 @@ export const products = [
   {
     title: 'Persian Carpet',
     url: 'https://www.gmgseta.com/prodotto/scarf-maxi-foulard-persian-carpet/',
-    image: photoUrl(photos.persian),
+    photo: 'collection-persian',
     size: '140 × 140 cm',
     material: 'modalSilkLurex',
     finish: 'handFringe',

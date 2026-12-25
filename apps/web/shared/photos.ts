@@ -1,23 +1,22 @@
-export const photos = {
-  hero: 'silk-detail',
-  hem: 'hem-finishing-original',
-  silk: 'craft-twill-original',
-  print: 'craft-double-face-original',
-  blossom: 'collection-blossom',
-  blue: 'collection-blue',
-  pop: 'collection-pop',
-  paisley: 'collection-paisley',
-  portals: 'collection-portals',
-  cathedral: 'collection-cathedral',
-  circle: 'collection-circle',
-  marble: 'collection-marble',
-  persian: 'collection-persian',
-} as const;
-export type Photo = (typeof photos)[keyof typeof photos];
-export const positions = Object.values(photos);
-export function photoUrl(position: Photo) {
-  return `/assets/${position}.jpg`;
+import { products } from './products';
+
+export const heroPhoto = 'silk-detail';
+export const details = [
+  { id: 'hem', tab: 'tabHem', photo: 'hem-finishing-original', size: 2560 },
+  { id: 'silk', tab: 'tabSilk', photo: 'craft-twill-original', size: 2142 },
+  { id: 'print', tab: 'tabPrint', photo: 'craft-double-face-original', size: 2560 },
+] as const;
+
+// Only photos actually used by this build are available on the public site.
+export const publicPhotos = [
+  heroPhoto,
+  ...details.map((detail) => detail.photo),
+  ...products.map((product) => product.photo),
+] as const;
+export type Photo = (typeof publicPhotos)[number];
+export function photoUrl(name: Photo) {
+  return `/assets/${name}.jpg`;
 }
-export function photoPosition(value: string) {
-  return positions.find((name) => name === value);
+export function publicPhoto(value: string) {
+  return publicPhotos.find((name) => name === value);
 }

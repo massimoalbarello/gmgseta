@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
+import { photoUrl } from '../../shared/photos';
+import { type Product, products } from '../../shared/products';
 import { copy, type Language } from './content';
-import { type Product, products } from './products';
 
 export function Collection({ language }: { language: Language }) {
   const c = copy[language];
@@ -44,7 +45,7 @@ export function Collection({ language }: { language: Language }) {
           >
             <div className="product-picture">
               <img
-                src={p.image}
+                src={photoUrl(p.photo)}
                 alt={`${p.title} — ${c.fullDesign}`}
                 loading="lazy"
                 width={p.width}

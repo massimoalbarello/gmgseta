@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { photos, photoUrl } from '../../shared/photos';
+import { heroPhoto, photoUrl } from '../../shared/photos';
 import { Collection } from './collection';
 import { copy, type Language } from './content';
 import { Craft } from './craft';
@@ -87,7 +87,7 @@ export function Site({
         <section className="hero" aria-labelledby="hero-title">
           <figure className="hero-visual">
             <img
-              src={photoUrl(photos.hero)}
+              src={photoUrl(heroPhoto)}
               alt={c.heroAlt}
               fetchPriority="high"
               width="1772"

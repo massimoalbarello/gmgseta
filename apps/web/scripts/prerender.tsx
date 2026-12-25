@@ -5,12 +5,6 @@ import { copy } from '../frontend/src/content';
 import { siteRouter } from '../frontend/src/router';
 
 const template = await Bun.file('dist/public/index.html').text();
-await Bun.write(
-  'dist/public/manage.html',
-  template
-    .replace('<title>GMG Seta</title>', '<title>GMG Seta · Photography</title>')
-    .replace('lang="it"', 'lang="en"'),
-);
 for (const language of ['it', 'en'] as const) {
   const router = siteRouter(createMemoryHistory({ initialEntries: [`/?lang=${language}`] }));
   await router.load();

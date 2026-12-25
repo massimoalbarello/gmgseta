@@ -1,12 +1,7 @@
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
-import { photos, photoUrl } from '../../shared/photos';
+import { details, photoUrl } from '../../shared/photos';
 import type { Copy } from './content';
 
-const details = [
-  { id: 'hem', tab: 'tabHem', size: 2560 },
-  { id: 'silk', tab: 'tabSilk', size: 2142 },
-  { id: 'print', tab: 'tabPrint', size: 2560 },
-] as const;
 const maxZoom = 1.15;
 const minZoom = 1.01;
 
@@ -30,7 +25,7 @@ function DetailImage({ detail, c }: { detail: (typeof details)[number]; c: Copy 
     <div className="detail-view">
       <div className="detail-image" ref={frame}>
         <img
-          src={photoUrl(photos[detail.id])}
+          src={photoUrl(detail.photo)}
           alt={c[`${detail.id}Alt`]}
           width={detail.size}
           height={detail.size}

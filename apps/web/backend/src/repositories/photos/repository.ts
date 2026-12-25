@@ -5,14 +5,11 @@ import { AssetsRepository } from 'context-assets/repositories/assets/repository.
 import { AssetsService } from 'context-assets/services/assets/service.ts';
 import type { Photo } from '../../../../shared/photos';
 
-export type Version = { position: Photo; version: string; publishedAt: string };
-type Publish = { position: Photo; version: string; initial: boolean };
 export interface PhotoRepositoryContract {
-  original(position: Photo): Promise<Blob | null>;
-  store(input: { position: Photo; bytes: Uint8Array }): Promise<string>;
-  publish(input: Publish): Promise<void>;
-  versions(position: Photo): Promise<Version[]>;
-  content(version: string): Promise<Blob | null>;
+  original(name: Photo): Promise<Blob | null>;
+  store(input: { name: string; bytes: Uint8Array }): Promise<'ready' | 'conflict' | 'invalid'>;
+  list(offset: number): Promise<{ items: string[]; total: number }>;
+  content(name: string): Promise<Blob | null>;
 }
 
 export class PhotoRepository implements PhotoRepositoryContract {
@@ -29,11 +26,11 @@ export class PhotoRepository implements PhotoRepositoryContract {
       storage: createLocalStorage({ dataFolder: input.dataFolder }),
     });
   }
-  async original(position: Photo) {
-    const file = Bun.file(join(this.source, `${position}.jpg`));
+  async original(name: Photo) {
+    const file = Bun.file(join(this.source, `${name}.jpg`));
     return (await file.exists()) ? file : null;
   }
-  async store({ position, bytes }: { position: Photo; bytes: Uint8Array }) {
+  async store({ name, bytes }: { name: string; bytes: Uint8Array }) {
     const ownerId = this.ownerId;
     // The isolated site library has a service owner with no login credentials.
     await this.db`insert into auth_user(id,name,email,"emailVerified","createdAt","updatedAt")
@@ -43,35 +40,24 @@ export class PhotoRepository implements PhotoRepositoryContract {
     const result = await this.assets.import({
       asset: {
         ownerId,
-        readableId: hash,
-        name: position,
+        readableId: name,
+        name,
         contentHash: hash,
         sizeBytes: bytes.byteLength,
       },
       read: () => Promise.resolve(new Blob([new Uint8Array(bytes)]).stream()),
       signal: new AbortController().signal,
-      change: { clientName: 'GMG Seta', message: `Add image for ${position}` },
+      change: { clientName: 'GMG Seta', message: `Add image for ${name}` },
     });
-    if (result.state !== 'ready') {
-      throw new Error('Could not store photo');
-    }
-    return result.readableId;
+    return result.state;
   }
-  async publish({ position, version, initial }: Publish) {
-    await this.db`insert into gmg_photo_version(owner_id,position,readable_id,published_at)
- select ${this.ownerId},${position},${version},${new Date().toISOString()}
- where not exists (
- select 1 from (select readable_id from gmg_photo_version
- where owner_id=${this.ownerId} and position=${position} order by sequence desc limit 1)
- where ${initial ? 1 : 0}=1 or readable_id=${version})`;
+  async list(offset: number) {
+    const limit = 100;
+    const page = await this.assets.list({ ownerId: this.ownerId, limit, offset });
+    return { items: page.items.map((asset) => asset.readableId), total: page.total };
   }
-  async versions(position: Photo): Promise<Version[]> {
-    return await this.db`select position, readable_id as version, max(published_at) as "publishedAt"
- from gmg_photo_version where owner_id=${this.ownerId} and position=${position}
- group by position,readable_id order by max(sequence) desc`;
-  }
-  async content(version: string) {
-    const file = await this.assets.content({ ownerId: this.ownerId, readableId: version });
+  async content(name: string) {
+    const file = await this.assets.content({ ownerId: this.ownerId, readableId: name });
     return file?.asset.mediaType === 'image/jpeg' ? file.blob : null;
   }
 }

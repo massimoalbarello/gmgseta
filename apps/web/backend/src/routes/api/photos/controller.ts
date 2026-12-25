@@ -1,7 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
 import { Elysia, t } from 'elysia';
 import { maxPhotoBytes, type PhotoServiceContract } from '#backend/services/photos/service.ts';
-import { photoPosition } from '../../../../../shared/photos';
 
 const minimumTokenLength = 32;
 function authorized({ token, header }: { token?: string; header?: string }) {
@@ -27,28 +26,26 @@ export function photoController({
         return status('Unauthorized', { error: 'Asset manager access required' });
       }
     })
-    .get('/', () => photos.list())
+    .get('/', ({ query }) => photos.list(query.offset ?? 0), {
+      query: t.Object({ offset: t.Optional(t.Integer({ minimum: 0 })) }),
+    })
     .post(
       '/:name',
       async ({ params, body, status }) => {
-        const position = photoPosition(params.name);
-        if (!position) {
-          return status('Not Found', { error: 'Unknown photo' });
+        const result = await photos.upload({ name: params.name, file: body.file });
+        if (result === 'conflict') {
+          return status('Conflict', { error: 'Choose a new photo name' });
         }
-        const saved = await photos.upload({ position, file: body.file });
-        return saved ? { ok: true } : status('Bad Request', { error: 'Invalid image' });
-      },
-      { body: t.Object({ file: t.File({ maxSize: maxPhotoBytes }) }) },
-    )
-    .post(
-      '/:name/restore',
-      async ({ params, body, status }) => {
-        const position = photoPosition(params.name);
-        if (!position || !(await photos.restore({ position, version: body.version }))) {
-          return status('Not Found', { error: 'Unknown version' });
+        if (result === 'invalid') {
+          return status('Bad Request', { error: 'Invalid image' });
         }
-        return { ok: true };
+        return { name: params.name };
       },
-      { body: t.Object({ version: t.String({ pattern: '^[a-f0-9]{64}$' }) }) },
+      {
+        params: t.Object({
+          name: t.String({ pattern: '^[a-z0-9]+(-[a-z0-9]+)*$', maxLength: 120 }),
+        }),
+        body: t.Object({ file: t.File({ maxSize: maxPhotoBytes }) }),
+      },
     );
 }

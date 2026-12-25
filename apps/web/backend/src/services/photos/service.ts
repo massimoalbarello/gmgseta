@@ -1,5 +1,5 @@
 import type { PhotoRepositoryContract } from '#backend/repositories/photos/repository.ts';
-import { type Photo, positions } from '../../../../shared/photos';
+import { type Photo, publicPhoto } from '../../../../shared/photos';
 
 export const maxPhotoBytes = 10_485_760;
 const maxPixels = 20_000_000;
@@ -10,9 +10,9 @@ export class PhotoService {
     this.repository = repository;
   }
 
-  // Adopt the existing Nibrun volume lazily. A competing upload always wins.
-  private async importOriginal(position: Photo) {
-    const original = await this.repository.original(position);
+  // Adopt the existing Nibrun volume lazily.
+  private async importOriginal(name: Photo) {
+    const original = await this.repository.original(name);
     if (!original) {
       return;
     }
@@ -24,48 +24,40 @@ export class PhotoService {
     if (info.format !== 'jpeg') {
       throw new Error('Original must be a JPEG');
     }
-    const version = await this.repository.store({ position, bytes });
-    await this.repository.publish({ position, version, initial: true });
+    if ((await this.repository.store({ name, bytes })) !== 'ready') {
+      throw new Error('Could not import original photo');
+    }
   }
 
-  private async history(position: Photo) {
-    const versions = await this.repository.versions(position);
-    if (versions.length) {
-      return versions;
+  list(offset: number) {
+    return this.repository.list(offset);
+  }
+  async read(name: Photo) {
+    const stored = await this.repository.content(name);
+    if (stored) {
+      return stored;
     }
-    let pending = this.importing.get(position);
+    let pending = this.importing.get(name);
     if (!pending) {
-      pending = this.importOriginal(position).finally(() => this.importing.delete(position));
-      this.importing.set(position, pending);
+      pending = this.importOriginal(name).finally(() => this.importing.delete(name));
+      this.importing.set(name, pending);
     }
     await pending;
-    return this.repository.versions(position);
+    return this.repository.content(name);
   }
-  async list() {
-    const items = [];
-    for (const position of positions) {
-      const versions = await this.history(position);
-      items.push({ position, versions });
+  async upload({ name, file }: { name: string; file: Blob }) {
+    // Even before the first read, an upload cannot claim a photo used by the site.
+    if (publicPhoto(name)) {
+      return 'conflict' as const;
     }
-    return items;
-  }
-  async read(position: Photo) {
-    const [current] = await this.history(position);
-    return current ? this.repository.content(current.version) : null;
-  }
-  async upload({ position, file }: { position: Photo; file: Blob }) {
     if (!file.size || file.size > maxPhotoBytes) {
-      return false;
+      return 'invalid' as const;
     }
-    // Decode and re-encode uploads to strip metadata and reject corrupt files.
     const bytes = await this.normalize(file);
     if (!bytes || bytes.length > maxPhotoBytes) {
-      return false;
+      return 'invalid' as const;
     }
-    await this.history(position);
-    const version = await this.repository.store({ position, bytes });
-    await this.repository.publish({ position, version, initial: false });
-    return true;
+    return this.repository.store({ name, bytes });
   }
   private async normalize(file: Blob) {
     try {
@@ -80,16 +72,5 @@ export class PhotoService {
       return null;
     }
   }
-  async restore({ position, version }: { position: Photo; version: string }) {
-    const history = await this.repository.versions(position);
-    if (
-      !history.some((item) => item.version === version) ||
-      !(await this.repository.content(version))
-    ) {
-      return false;
-    }
-    await this.repository.publish({ position, version, initial: false });
-    return true;
-  }
 }
-export type PhotoServiceContract = Pick<PhotoService, 'list' | 'read' | 'upload' | 'restore'>;
+export type PhotoServiceContract = Pick<PhotoService, 'list' | 'read' | 'upload'>;
