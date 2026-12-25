@@ -19,12 +19,9 @@ import type { KnowledgePagesServiceContract } from 'context-assets/services/know
 import type { McpClientAuthorizationsServiceContract } from 'context-assets/services/mcp-client-authorizations/service.ts';
 import type { OwnerRegistrationServiceContract } from 'context-assets/services/owner-registration/service.ts';
 import { Elysia } from 'elysia';
+import { minimumSetupLength } from '../../../../shared/admin';
 
-function validSetup({ code, request }: { code?: string; request: Request }) {
-  const minimumLength = 32;
-  if (!code || code.length < minimumLength) {
-    return false;
-  }
+function validSetup({ code, request }: { code: string; request: Request }) {
   const supplied = Buffer.from(request.headers.get('x-admin-setup') ?? '');
   const expected = Buffer.from(code);
   return supplied.length === expected.length && timingSafeEqual(supplied, expected);
@@ -57,8 +54,13 @@ export function connections({
         return auth.handler(request);
       }
       const { ownerRegistered } = await ownerRegistrationService.status();
-      if (!ownerRegistered && !validSetup({ code: setupCode, request })) {
-        return new Response('Administrator setup required', { status: 403 });
+      if (!ownerRegistered) {
+        if (!setupCode || setupCode.length < minimumSetupLength) {
+          return new Response('Administrator setup unavailable', { status: 503 });
+        }
+        if (!validSetup({ code: setupCode, request })) {
+          return new Response('Administrator setup required', { status: 403 });
+        }
       }
       return auth.handler(request);
     },
