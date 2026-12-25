@@ -42,7 +42,7 @@ export const copy = {
       'A Como progettiamo e produciamo foulard, sciarpe e bandeau per le collezioni dei marchi di moda. Ogni accessorio porta la vostra etichetta.',
     capacity:
       'Seguiamo ogni fase in Italia, dal primo campione alla produzione in piccole o grandi serie.',
-    enquiries: 'Per informazioni e preventivi contattare',
+    enquiries: 'Per ordini, preventivi e informazioni, scrivete a Miriam.',
     personalizedTitle: 'Sciarpe personalizzate',
     personalizedCopy:
       'Partiamo da un disegno del vostro ufficio stile oppure creiamo insieme una fantasia esclusiva per la vostra collezione. Con voi scegliamo il tessuto, le varianti di colore e le finiture.',
@@ -136,7 +136,7 @@ export const copy = {
       'In Como, we design and make silk squares, scarves and bandeaux for fashion brands. Each piece carries your own label.',
     capacity:
       'We handle every stage in Italy, from the first sample to small or large production runs.',
-    enquiries: 'Contact us for more information or a quote.',
+    enquiries: 'Contact Miriam for orders, quotes and enquiries.',
     personalizedTitle: 'Custom scarves',
     personalizedCopy:
       'We can work from your design team’s artwork or develop an exclusive print together for your collection. We help you choose the fabric, colourways and finishing details.',
