@@ -20,9 +20,10 @@ async function checkPublicPage(page: Page) {
     Facebook: 'https://www.facebook.com/intreccietrame',
     Instagram: 'https://www.instagram.com/g.m.g.seta_intrecci/',
   };
-  const footer = page.getByRole('contentinfo');
+  const header = page.getByRole('banner');
   for (const [name, url] of Object.entries(profiles)) {
-    const link = footer.getByRole('link', { name, exact: true });
+    const link = header.getByRole('link', { name, exact: true });
+    assert.equal(await page.locator(`a[href="${url}"]`).count(), 1);
     assert.ok(await link.isVisible());
     assert.equal(await link.getAttribute('href'), url);
   }

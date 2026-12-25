@@ -19,10 +19,6 @@ const management = [
     brand: 'INTRECCI',
     email: 'stylist@gmgseta.com',
     phone: '+39 338 796 9716',
-    profiles: [
-      { name: 'Facebook', url: 'https://www.facebook.com/intreccietrame' },
-      { name: 'Instagram', url: 'https://www.instagram.com/g.m.g.seta_intrecci/' },
-    ],
   },
 ];
 
@@ -50,25 +46,61 @@ function Header({
         {hasBoutique && <a href="#boutique">{c.navBoutique}</a>}
         <a href="#contatti">{c.navContact}</a>
       </nav>
-      <fieldset className="languages" aria-label="Lingua / Language">
-        <button
-          type="button"
-          lang="it"
-          aria-pressed={language === 'it'}
-          onClick={() => onChange('it')}
-        >
-          IT
-        </button>
-        <span>/</span>
-        <button
-          type="button"
-          lang="en"
-          aria-pressed={language === 'en'}
-          onClick={() => onChange('en')}
-        >
-          EN
-        </button>
-      </fieldset>
+      <div className="header-tools">
+        <div className="social-links">
+          <a
+            href="https://www.instagram.com/g.m.g.seta_intrecci/"
+            aria-label="Instagram"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg
+              role="img"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <title>Instagram</title>
+              <rect x="2" y="2" width="20" height="20" rx="6" />
+              <circle cx="12" cy="12" r="4.6" />
+              <circle cx="17.8" cy="6.2" r="1.25" fill="currentColor" stroke="none" />
+            </svg>
+          </a>
+          <a
+            href="https://www.facebook.com/intreccietrame"
+            aria-label="Facebook"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg role="img" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <title>Facebook</title>
+              <path d="M14 23H9.5V13H6V9h3.5V6c0-3.3 2-5 5.3-5 1.2 0 2.4.1 3.2.2V5h-2.2C14.6 5 14 5.5 14 6.9V9h4l-.6 4H14z" />
+            </svg>
+          </a>
+        </div>
+        <fieldset className="languages" aria-label="Lingua / Language">
+          <button
+            type="button"
+            lang="it"
+            aria-pressed={language === 'it'}
+            onClick={() => onChange('it')}
+          >
+            IT
+          </button>
+          <span>/</span>
+          <button
+            type="button"
+            lang="en"
+            aria-pressed={language === 'en'}
+            onClick={() => onChange('en')}
+          >
+            EN
+          </button>
+        </fieldset>
+      </div>
     </header>
   );
 }
@@ -280,26 +312,12 @@ export function Site({
             <a href="tel:+39031921270">+39 031 921270</a>
             <a href="mailto:info@gmgseta.com">info@gmgseta.com</a>
           </address>
-          {management.map(({ brand, name, phone, email, profiles }) => (
+          {management.map(({ brand, name, phone, email }) => (
             <address key={brand}>
               <p className="eyebrow">{brand}</p>
               {name}
               <a href={`tel:${phone.replaceAll(' ', '')}`}>{phone}</a>
               <a href={`mailto:${email}`}>{email}</a>
-              {profiles && (
-                <div className="social-links">
-                  {profiles.map((profile) => (
-                    <a
-                      key={profile.url}
-                      href={profile.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {profile.name}
-                    </a>
-                  ))}
-                </div>
-              )}
             </address>
           ))}
           <a className="back-top" href="#top" aria-label={c.backTop}>
