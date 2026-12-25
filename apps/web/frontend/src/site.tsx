@@ -4,6 +4,7 @@ import type { Homepage } from '../../shared/homepage';
 import { heroPhoto, photoUrl } from '../../shared/photos';
 import { Collection } from './collection';
 import { Craft } from './craft';
+import { Boutique, Projects, Studio } from './editorial';
 
 const email = 'stylist@gmgseta.com';
 
@@ -26,7 +27,7 @@ function Header({
   return (
     <header id="top" className="site-header">
       <nav id="navigation" className={open ? 'nav-left open' : 'nav-left'} aria-label={c.mainNav}>
-        {homepage.craft.length > 0 && <a href="#dettagli">{c.navCraft}</a>}
+        <a href="#dettagli">{c.navCraft}</a>
         {homepage.gallery.length > 0 && <a href="#creazioni">{c.navCollection}</a>}
         <a className="mobile-bespoke" href="#su-misura">
           {c.navBespoke}
@@ -81,6 +82,11 @@ export function Site({
   onChange: (language: Language) => void;
 }) {
   const c = copy[language];
+  const hero = homepage.introductions.hero?.[language];
+  const studio = homepage.introductions.craft?.[language];
+  const bespoke = homepage.introductions.bespoke?.[language];
+  const scarves = homepage.gallery.filter((p) => p.role !== 'boutique');
+  const boutique = homepage.gallery.filter((p) => p.role === 'boutique');
   useEffect(() => {
     document.documentElement.lang = language;
     document.title = c.title;
@@ -108,65 +114,79 @@ export function Site({
           <div className="hero-content">
             <p className="eyebrow">{c.heroEyebrow}</p>
             <h1 id="hero-title">
-              {c.heroTitle[0]}
-              <br /> <em>{c.heroTitle[1]}</em>
+              {hero?.title ?? (
+                <>
+                  {c.heroTitle[0]}
+                  <br /> <em>{c.heroTitle[1]}</em>
+                </>
+              )}
             </h1>
-            <p className="hero-description">
-              {c.heroDescription[0]}
-              <br /> {c.heroDescription[1]}
-            </p>
-            <a
-              className="text-link"
-              href={
-                homepage.craft.length
-                  ? '#dettagli'
-                  : homepage.gallery.length
-                    ? '#creazioni'
-                    : '#su-misura'
-              }
-            >
-              <span>{c.heroCta}</span>
-              <span aria-hidden="true">↘</span>
-            </a>
+            <p className="hero-description">{hero?.text ?? c.heroDescription}</p>
+            <div className="hero-actions">
+              <a className="text-link" href="#su-misura">
+                <span>{c.heroCta}</span>
+                <span aria-hidden="true">↘</span>
+              </a>
+              {homepage.gallery.length > 0 && (
+                <a className="text-link" href="#creazioni">
+                  <span>{c.collectionCta}</span>
+                  <span aria-hidden="true">↘</span>
+                </a>
+              )}
+            </div>
           </div>
         </section>
-        <section className="manifesto">
-          <p className="eyebrow">{c.manifestoEyebrow}</p>
-          <h2>
-            {c.manifestoTitle[0]}
-            <br /> <em>{c.manifestoTitle[1]}</em>
-          </h2>
-          <p className="manifesto-copy">
-            {c.manifestoCopy[0]}
-            <br /> {c.manifestoCopy[1]}
-          </p>
-          {homepage.craft.length > 0 && (
-            <a className="down-mark" href="#dettagli" aria-label={c.exploreDetails}>
-              ↓
-            </a>
-          )}
+        <section className="atelier" id="dettagli" aria-labelledby="atelier-title">
+          <div className="manifesto">
+            <p className="eyebrow">{c.manifestoEyebrow}</p>
+            <h2 id="atelier-title">
+              {studio?.title ?? (
+                <>
+                  {c.manifestoTitle[0]} <em>{c.manifestoTitle[1]}</em>
+                </>
+              )}
+            </h2>
+            <p className="manifesto-copy">{studio?.text ?? c.manifestoCopy}</p>
+          </div>
+          <Studio
+            language={language}
+            pictures={homepage.craft.filter((p) => p.role === 'studio')}
+          />
+          <Craft language={language} pictures={homepage.craft.filter((p) => p.role !== 'studio')} />
         </section>
-        <Craft language={language} pictures={homepage.craft} />
-        <Collection language={language} pictures={homepage.gallery} />
         <section className="bespoke" id="su-misura" aria-labelledby="bespoke-title">
           <div className="bespoke-copy">
             <div className="bespoke-heading">
               <p className="eyebrow">{c.bespokeEyebrow}</p>
               <h2 id="bespoke-title">
-                {c.bespokeTitle[0]}
-                <br /> <em>{c.bespokeTitle[1]}</em>
+                {bespoke?.title ?? (
+                  <>
+                    {c.bespokeTitle[0]}
+                    <br /> <em>{c.bespokeTitle[1]}</em>
+                  </>
+                )}
               </h2>
             </div>
             <div className="bespoke-message">
-              <p>{c.bespokeCopy}</p>
+              <p>{bespoke?.text ?? c.bespokeCopy}</p>
               <a className="text-link" href={`mailto:${email}`}>
                 <span>{c.bespokeCta}</span>
                 <span aria-hidden="true">↗</span>
               </a>
-              <span className="bespoke-signature">GMG SETA / COMO</span>
             </div>
           </div>
+          <Projects language={language} pictures={homepage.bespoke} />
         </section>
+        {homepage.gallery.length > 0 && (
+          <div id="creazioni">
+            <Collection
+              language={language}
+              pictures={scarves}
+              intro={homepage.introductions.gallery?.[language]}
+            />
+            <Boutique language={language} pictures={boutique} />
+          </div>
+        )}
       </main>
       <footer>
         <div className="footer-top">

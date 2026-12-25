@@ -135,8 +135,7 @@ em {
 .hero {
   background: #393a30;
   margin: 0 25px;
-  min-height: 655px;
-  height: min(760px, 54vw);
+  min-height: clamp(655px, 54vw, 800px);
   position: relative;
   isolation: isolate;
   color: #fff9ee;
@@ -161,11 +160,11 @@ em {
   background:
     linear-gradient(
       90deg,
-      rgba(22, 26, 24, 0.67),
-      rgba(22, 26, 24, 0.28) 44%,
+      rgba(22, 26, 24, 0.71),
+      rgba(22, 26, 24, 0.5) 40%,
       rgba(22, 26, 24, 0.02) 75%
     ),
-    linear-gradient(0deg, rgba(17, 26, 24, 0.3), transparent 40%);
+    linear-gradient(0deg, rgba(17, 26, 24, 0.62), transparent 29%);
   pointer-events: none;
 }
 .hero-visual figcaption {
@@ -179,16 +178,20 @@ em {
   font-size: 8px;
   letter-spacing: 1.4px;
   z-index: 1;
-  color: #403c32;
+  color: #fff9ee;
+  text-shadow: 0 1px 5px #1f1911;
+  max-width: 85%;
+  text-align: right;
 }
 .hero-content {
-  padding: 68px 0 64px 5.5%;
+  padding: 68px 5.5% 90px;
   position: relative;
-  height: 100%;
+  min-height: inherit;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
+  text-shadow: 0 1px 6px #211d154d;
 }
 .eyebrow {
   font-size: 9px;
@@ -205,13 +208,34 @@ h1 {
   font: 400 clamp(86px, 8.4vw, 135px) / 1.02 var(--serif);
   letter-spacing: -3.7px;
 }
-h1 em {
-  white-space: nowrap;
+.hero-content h1 {
+  max-width: min(100%, 13ch);
+  text-wrap: balance;
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 35px;
+}
+
+.hero-description,
+.manifesto-copy,
+.collection-intro > p {
+  max-width: min(410px, 100%);
+}
+.manifesto .manifesto-copy {
+  max-width: 550px;
+  margin-left: auto;
+  margin-right: auto;
+  font-size: 14px;
+}
+main {
+  overflow-wrap: anywhere;
 }
 .hero-description {
   margin-top: 30px;
-  font-size: 12px;
-  line-height: 1.95;
+  font-size: 14px;
+  line-height: 1.8;
   color: #fff8e9;
 }
 .text-link {
@@ -234,6 +258,10 @@ h1 em {
 .text-link:hover > span:last-child {
   transform: translate(3px, -3px);
 }
+.hero-actions .text-link {
+  min-width: 170px;
+  font-size: 12px;
+}
 .hero-content .text-link {
   margin-top: 29px;
 }
@@ -241,7 +269,7 @@ h1 em {
   max-width: 1000px;
   margin: auto;
   text-align: center;
-  padding: 115px 30px 90px;
+  padding: 100px 30px 70px;
 }
 .manifesto > .eyebrow {
   color: var(--accent);
@@ -262,9 +290,6 @@ h2 {
   color: var(--muted);
   font-size: 12px;
   line-height: 2;
-}
-.down-mark {
-  display: none;
 }
 .section {
   margin: 0 6.5%;
@@ -514,9 +539,7 @@ h2 {
   margin-top: 10px;
 }
 .bespoke {
-  margin: 0 25px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  margin: clamp(40px, 7vw, 100px) 25px 0;
   background: #e9e1d3;
 }
 .bespoke-copy {
@@ -533,12 +556,6 @@ h2 {
 .bespoke .text-link {
   margin-top: 31px;
   min-width: 250px;
-}
-.bespoke-signature {
-  font-size: 7px;
-  letter-spacing: 2px;
-  margin-top: 50px;
-  color: var(--accent);
 }
 footer {
   padding: 90px 4.4% 27px;
@@ -772,7 +789,7 @@ dialog::backdrop {
     height: 111px;
     margin: 0 6%;
     grid-template-columns: 1fr auto;
-    gap: 20px;
+    gap: 10px;
   }
   .brand {
     grid-column: 1;
@@ -833,8 +850,7 @@ dialog::backdrop {
   }
   .hero {
     margin: 0 12px;
-    height: 660px;
-    min-height: 0;
+    min-height: 660px;
   }
   .hero-visual > img {
     object-position: 58% 50%;
@@ -843,7 +859,7 @@ dialog::backdrop {
   .hero-visual:after {
     background:
       linear-gradient(90deg, #18231e66, transparent),
-      linear-gradient(0deg, #121b18bf, transparent 85%);
+      linear-gradient(0deg, #121b18e0, #121b1870 55%, transparent 92%);
   }
   .hero-content {
     padding: 44px 24px 77px;
@@ -866,7 +882,7 @@ dialog::backdrop {
   }
   .hero-content .text-link {
     margin-top: 26px;
-    min-width: 211px;
+    min-width: min(215px, 100%);
     font-size: 10px;
   }
   .hero-visual figcaption {
@@ -1042,7 +1058,7 @@ dialog::backdrop {
     right: 12px;
   }
   .bespoke {
-    margin: 0 12px;
+    margin: 40px 12px 0;
     display: flex;
     flex-direction: column;
   }
@@ -1059,10 +1075,6 @@ dialog::backdrop {
     width: 100%;
     min-width: 0;
     font-size: 10px;
-  }
-  .bespoke-signature {
-    margin-top: 32px;
-    font-size: 6px;
   }
   footer {
     padding: 53px 6% 25px;
@@ -1173,14 +1185,10 @@ img {
   margin-bottom: 27px;
 }
 .bespoke-message > p {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 2;
-  color: #655d51;
+  color: #51493f;
   max-width: 390px;
-}
-.bespoke-signature {
-  display: block;
-  margin-top: 35px;
 }
 @media (max-width: 700px) {
   .bespoke-copy {
@@ -1295,5 +1303,189 @@ img {
   }
   .photo-controls {
     margin-top: 0;
+  }
+}
+
+.studio {
+  display: grid;
+  grid-template-columns: 1.22fr 1fr;
+  gap: clamp(36px, 6vw, 104px);
+  margin: 0 7% 7%;
+}
+.studio figure:only-child {
+  grid-column: 1 / -1;
+}
+.studio figure:nth-child(even) {
+  margin-top: 11vw;
+}
+.studio img,
+.project-image img,
+.boutique img {
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.studio figure:only-child img {
+  aspect-ratio: 1.8;
+  object-position: 50% 40%;
+}
+.studio figcaption {
+  margin: 20px auto 0 0;
+}
+.studio h3,
+.project-steps h3 {
+  font: 400 clamp(23px, 2.1vw, 36px) / 1.3 var(--serif);
+}
+.studio p,
+.step-copy,
+.boutique h2 + p {
+  margin-top: 9px;
+  color: #625b50;
+  max-width: 47ch;
+  line-height: 1.9;
+}
+.project,
+.boutique figure {
+  display: grid;
+  grid-template-columns: 1fr 1.22fr;
+  gap: 8%;
+  align-items: center;
+  padding: 0 7% 7%;
+}
+.project-image {
+  background: #ded3bf;
+}
+.project-steps > .eyebrow {
+  color: var(--accent);
+  margin-bottom: 22px;
+}
+.project-steps > div {
+  border-top: 1px solid #cbbfab;
+}
+.project-steps > div:last-child {
+  border-bottom: 1px solid #cbbfab;
+}
+.project-steps button,
+.project-steps h3 {
+  background: none;
+  display: flex;
+  gap: 22px;
+  align-items: baseline;
+  width: 100%;
+  padding: 20px 0;
+  text-align: left;
+  font: 400 clamp(21px, 2.1vw, 38px) / 1.22 var(--serif);
+}
+.project-steps button span {
+  font: 11px var(--sans);
+  letter-spacing: 1px;
+}
+.project-steps button[aria-pressed="true"] {
+  color: var(--accent);
+  font-style: italic;
+}
+.project-steps button[aria-pressed="true"] span {
+  font-weight: 700;
+}
+.step-copy {
+  margin: 0 0 24px 39px;
+}
+.project-steps h3 + .step-copy {
+  margin-left: 0;
+}
+.boutique figure {
+  grid-template-columns: 1.22fr 1fr;
+  padding: 3% 6.5%;
+}
+.boutique .eyebrow {
+  margin-bottom: 26px;
+  color: var(--accent);
+}
+.boutique h2 + p {
+  margin: 20px 0 32px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes reveal-photo {
+    from {
+      opacity: 0.45;
+      transform: translateY(5px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .project-image img,
+  .scarf-photo img {
+    animation: reveal-photo 360ms ease-out;
+  }
+  .studio img,
+  .boutique img {
+    transition: transform 600ms ease-out;
+  }
+  .studio img:hover,
+  .boutique img:hover {
+    transform: scale(1.012);
+  }
+}
+@media (max-width: 700px) {
+  .hero-actions {
+    flex-direction: column;
+    max-width: 100%;
+  }
+  .hero-description {
+    max-width: min(33ch, 100%);
+    font-size: 12px;
+  }
+  .hero-actions .text-link {
+    min-width: min(210px, 100%);
+    font-size: 11px;
+    margin-top: 20px;
+  }
+  .studio,
+  .project,
+  .boutique figure {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+  }
+  .studio {
+    margin: 0 6% 48px;
+    gap: 40px;
+  }
+  .studio figure:nth-child(even) {
+    margin-top: 0;
+    width: 88%;
+    justify-self: end;
+  }
+  .studio figcaption {
+    margin-top: 14px;
+  }
+  .studio figure:only-child img {
+    aspect-ratio: 1;
+  }
+  .project {
+    padding: 0 7% 36px;
+  }
+  .project-image {
+    grid-row: 1;
+  }
+  .project-steps button {
+    padding: 13px 0;
+    gap: 17px;
+  }
+  .step-copy {
+    margin: 0 0 14px 32px;
+    font-size: 12px;
+  }
+  .boutique figure {
+    padding: 10px 6% 30px;
+  }
+  .boutique .eyebrow {
+    margin-bottom: 12px;
+  }
+  .boutique .text-link {
+    max-width: 100%;
+  }
+  .manifesto .manifesto-copy {
+    font-size: 13px;
   }
 }

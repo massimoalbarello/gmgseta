@@ -21,10 +21,27 @@ const properties = Object.entries(keys).map(([key, title]) => ({
   title,
   type: 'text' as const,
 }));
-const galleryProperties = [
-  ...properties,
-  { key: 'scarf-id', title: 'Scarf ID · same value groups photos', type: 'text' as const },
-];
+const roles = {
+  hero: ['cover'],
+  craft: ['detail', 'studio'],
+  bespoke: ['project'],
+  gallery: ['scarf', 'boutique'],
+} satisfies Record<Section, string[]>;
+
+function schema(section: Section) {
+  return [
+    ...properties,
+    {
+      key: 'role',
+      title: 'Placement · intro for pages',
+      type: 'category' as const,
+      options: ['intro', ...roles[section]],
+    },
+    { key: 'language', title: 'Page language', type: 'category' as const, options: ['it', 'en'] },
+    { key: 'group-id', title: 'Group ID · one scarf or project', type: 'text' as const },
+  ];
+}
+
 const step = 10;
 const change = { clientName: 'GMG Seta', message: 'Initialize the bilingual homepage' };
 const preparing = 'Preparing GMG Seta photographs';
@@ -42,8 +59,9 @@ function fields({
   section: Section;
 }) {
   return {
+    role: roles[section][0]!,
     ...(section === 'hero' ? {} : { order: String((index + 1) * step) }),
-    ...(picture.scarfId ? { 'scarf-id': picture.scarfId } : {}),
+    ...(picture.groupId ? { 'group-id': picture.groupId } : {}),
     'title-it': picture.title.it,
     'title-en': picture.title.en,
     'text-it': picture.text.it,
@@ -74,23 +92,77 @@ function published({ photo, fields }: Member): Picture[] {
     {
       photo,
       order: displayOrder(values.order),
-      scarfId: values['scarf-id']?.trim() || undefined,
+      role: values.role,
+      groupId: values['group-id']?.trim() || values['scarf-id']?.trim() || undefined,
       title: { it: title.it, en: title.en },
       text: { it: text.it, en: text.en },
     },
   ];
 }
 
-function pictures({ section, members }: { section: Section; members: Member[] }): Picture[] {
-  const rows = members.filter((row) => row.collection === collectionId(section));
-  const initial = originals[section];
-  if (!rows.length) {
-    return initial;
+// Preserve newest-first database order for ties and unnumbered members.
+function ordered<T extends { order?: number }>(items: T[]) {
+  const rank = (item: T) => item.order ?? Number.POSITIVE_INFINITY;
+  // biome-ignore lint/complexity/useMaxParams: Array.sort passes two members to the comparator.
+  return items.sort((a, b) => (rank(a) === rank(b) ? 0 : rank(a) - rank(b)));
+}
+
+function introductions(members: Member[]) {
+  const result: Homepage['introductions'] = {};
+  for (const section of sections) {
+    const pages = ordered(
+      members.flatMap((row) => {
+        if (row.collection !== collectionId(section) || !row.title || !row.excerpt || !row.fields) {
+          return [];
+        }
+        const fields: Record<string, string> = JSON.parse(row.fields);
+        return [
+          {
+            language: fields.language,
+            order: displayOrder(fields.order),
+            title: row.title,
+            text: row.excerpt,
+          },
+        ];
+      }),
+    );
+    for (const { language, title, text } of pages) {
+      if (language === 'it' || language === 'en') {
+        result[section] ??= {};
+        result[section][language] ??= { title, text };
+      }
+    }
   }
-  // The stable sort preserves newest-first order for ties and unnumbered members.
-  const rank = (picture: Picture) => picture.order ?? Number.POSITIVE_INFINITY;
-  // biome-ignore lint/complexity/useMaxParams: Array.sort passes two pictures to the comparator.
-  return rows.flatMap(published).sort((a, b) => (rank(a) === rank(b) ? 0 : rank(a) - rank(b)));
+  return result;
+}
+
+function selectHomepage(members: Member[]): Homepage {
+  const used = new Set<string>();
+  function pictures(section: Section): Picture[] {
+    const rows = members.filter((row) => row.collection === collectionId(section));
+    const candidates: Picture[] = rows.length
+      ? ordered(rows.flatMap(published))
+      : originals[section];
+    const selected: Picture[] = [];
+    for (const picture of candidates) {
+      if (used.has(picture.photo) || (picture.role && !roles[section].includes(picture.role))) {
+        continue;
+      }
+      selected.push(picture);
+      used.add(picture.photo);
+      if (section === 'hero') {
+        break;
+      }
+    }
+    return selected;
+  }
+  return {
+    hero: pictures('hero')[0] ?? null,
+    craft: pictures('craft'),
+    bespoke: pictures('bespoke'),
+    gallery: pictures('gallery'),
+    introductions: introductions(members),
+  };
 }
 
 export class HomepageService {
@@ -106,11 +178,7 @@ export class HomepageService {
 
   async current(): Promise<Homepage> {
     const members = await this.repository.members(sections.map(collectionId));
-    return {
-      hero: pictures({ section: 'hero', members })[0] ?? null,
-      craft: pictures({ section: 'craft', members }),
-      gallery: pictures({ section: 'gallery', members }),
-    };
+    return selectHomepage(members);
   }
 
   async initialize(ownerId: string) {
@@ -126,15 +194,31 @@ export class HomepageService {
     const readableId = collectionId(section);
     const previous = await this.collections.find({ ownerId, readableId });
     // A completed collection can be intentionally empty. Never restore removed members on reconnect.
-    if (previous && previous.description !== preparing) {
-      return;
+    if (previous) {
+      const missing = schema(section).filter(
+        (field) => !previous.properties.some((p) => p.key === field.key),
+      );
+      if (missing.length) {
+        const updated = await this.collections.update({
+          ownerId,
+          readableId,
+          properties: [...previous.properties, ...missing],
+          change,
+        });
+        if (updated.state !== 'saved') {
+          throw new Error('Could not extend homepage collection');
+        }
+      }
+      if (previous.description !== preparing) {
+        return;
+      }
     }
     if (!previous) {
       const created = await this.collections.create({
         ownerId,
         title: `Homepage ${section}`,
         description: preparing,
-        properties: section === 'gallery' ? galleryProperties : properties,
+        properties: schema(section),
         change,
       });
       if (created.state !== 'saved') {
@@ -153,13 +237,11 @@ export class HomepageService {
         throw new Error(result.message);
       }
     }
-    const grouping =
-      section === 'gallery' ? ' Match scarf-id to group pictures. First photo is the cover.' : '';
     const result = await this.collections.update({
       ownerId,
       change,
       readableId,
-      description: `Public GMG Seta ${section}. Only add photos when asked to publish. Supply title-it, text-it, title-en and text-en. Lowest numeric order first.${grouping}`,
+      description: `GMG Seta ${section}. Publish only on request. Pages: role intro, language it/en. Photos: ${roles[section].join(' or ')}, title-it, text-it, title-en, text-en. Lowest order first. Match group-id for a scarf or project.`,
     });
     if (result.state !== 'saved') {
       throw new Error('Could not finish homepage collection');

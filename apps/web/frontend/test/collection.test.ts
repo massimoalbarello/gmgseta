@@ -21,7 +21,7 @@ test('one card per scarf preserves picture order even when other scarves appear 
   const first = originals.gallery[0]!;
   const second = originals.gallery[1]!;
   const detail = { ...first, photo: 'hem' };
-  const single = { ...second, photo: 'standalone', scarfId: undefined };
+  const single = { ...second, photo: 'standalone', groupId: undefined };
   const cards = groupScarves([detail, second, first, single]);
   expect(cards.map((card) => card.cover.photo)).toEqual(['hem', second.photo, 'standalone']);
   expect(cards[0]?.pictures).toEqual([detail, first]);

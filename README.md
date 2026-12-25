@@ -8,24 +8,33 @@ Built on the [Bun full-stack template](https://github.com/massimoalbarello/bun-f
 
 Use Bun 1.4.0 and Node 24. From the repository root, run `bun install --frozen-lockfile`, then `bun run dev` and open [localhost:5173](http://localhost:5173). To preview the layout with disposable sample images on separate ports, run `bun run dev:isolated`.
 
-## Publish pictures
+## Edit the homepage with Context Use
 
-Uploads are private. Ask an approved MCP client to add the photo to a website collection using `update_resource_collections`. Set the four text properties on the photo in that collection. Both titles (`title-it`, `title-en`) and descriptions (`text-it`, `text-en`) must contain text for the photo to appear. Each collection can use different copy for the same file.
+The first MCP client approval prepares four collections with the original photographs. The custom TanStack interface uses the same four collections for Pages and Assets. Each membership has its own properties. Changes appear on the next page load.
 
-| Collection | Where the photo appears |
-| --- | --- |
-| `homepage-gallery` | One card per scarf. Open a card to browse all its pictures. |
-| `homepage-hero` | The first eligible photo appears at the top of the page. |
-| `homepage-craft` | One tab per photo in the craftsmanship section. |
+| Collection | Default photo role | Additional photo role |
+| --- | --- | --- |
+| `homepage-hero` | `cover` selects the first eligible photo | |
+| `homepage-craft` | `detail` creates a craftsmanship tab | `studio` shows the team, archive or workshop in the atelier |
+| `homepage-bespoke` | `project` shows a step of a custom project | |
+| `homepage-gallery` | `scarf` adds a design or another view of it | `boutique` shows the shop with directions |
 
-Two optional properties control the layout.
+### Editorial Pages
 
-- `order` is a text field sorted numerically, lowest first. Leave gaps like `10`, `20`, `30` so you can insert a photo at `15`. Blank or invalid values follow numbered photos. Ties show the newest upload first.
-- `scarf-id` groups photos in `homepage-gallery`. Give the front, back and hem the same ID, such as `hot-air-balloons`, and orders `10`, `11` and `12`. The first picture supplies the cover, card position and card copy. Each picture keeps its own title and description inside the card. Leave the ID blank for a standalone picture.
+Create a separate Page for each translation. Write a short H1 and one paragraph of up to 280 characters. Use `update_resource_collections` to place the Page in its collection with `role` set to `intro` and `language` set to `it` or `en`. The site selects the first eligible Page for each section and language by order. The public response exposes the title and plain text excerpt. It omits raw Markdown, links, later paragraphs, private identifiers and revision history. Keep private notes in separate Pages.
 
-For example, ask your client to “Add this detail to Burgundy Blossom in homepage-gallery. Use scarf-id collection-blossom, order 11, title-it Orlo, text-it Un bordo cucito a mano, title-en Hem and text-en A hand-sewn edge.” The original has order 10 and stays on the cover.
+To edit, read the current Page and use its revision number with `update_knowledge_page`. For Page writes, obtain `guide_version` from `read_hypermedia_curation_guide`. Changes to a placed Page are public. Removing it reveals the next matching Page or the built-in copy. Navigation, contact details, shop links and interface labels stay in Git.
 
-Changes appear on the next page load without a deployment. To unpublish, set that collection's membership to `null`. Remove the photo from every website collection before archiving it. The original catalogue appears until the first client approval initializes the collections. Reconnecting preserves edits and empty collections.
+### Photography
+
+Upload privately first. Ask the client to publish with `update_resource_collections`, supplying `title-it`, `text-it`, `title-en` and `text-en` on the membership. All four must contain text. Set `role` for placements such as `studio` or `boutique`. An asset can belong to several collections with different captions. The site uses each asset once in the table order above. Removing the first placement can reveal the next.
+
+- `order` sorts numerically, lowest first. Leave gaps like `10`, `20`, `30` to insert a member at `15`. Blank or invalid values follow numbered members. Ties show the newest first.
+- `group-id` groups photos within a collection. In the gallery, give the front, back and hem the same ID. The first photo supplies the cover, card position and card copy. In bespoke, give the drawing, print, finished scarf and packaging one ID such as `wedding-flora` to show a single project in order. Leave the ID blank for standalone pictures.
+
+Ask your client to “Add this detail to Burgundy Blossom in homepage-gallery. Use group-id collection-blossom, order 11, title-it Orlo, text-it Un bordo cucito a mano, title-en Hem and text-en A hand-sewn edge.” The original has order 10 and stays on the cover.
+
+Set a membership to `null` to remove it. Remove a photo from every website collection before archiving it. Reconnecting preserves edits and empty collections.
 
 ## Connect an MCP client
 
@@ -38,7 +47,7 @@ Changes appear on the next page load without a deployment. To unpublish, set tha
 
 Ask the connected client to upload the file with a descriptive name. Context Use's `create_asset_upload` returns the single-use upload request. The client sends the raw bytes with the supplied headers and returns the asset's `readableId`. There is no separate site upload key. Keep transfer headers private.
 
-Use a JPEG, PNG or WebP up to 10 MiB and 20 megapixels. The server converts it to JPEG. Use `list_collections` and `query_collection` to find existing scarf IDs and positions before publishing.
+Use a JPEG, PNG or WebP up to 10 MiB and 20 megapixels. The server converts it to JPEG. Use `list_collections` and `query_collection` to find existing group IDs and positions before publishing.
 
 The site imports original JPEGs from `/app/data/assets/` on Nibrun. Approving a client also imports any remaining referenced originals into the owner's library. For local preview, place originals in the ignored `apps/web/data/assets/` directory. Back up the entire `data` directory together, including the SQLite database, object store and private authentication secret in `gmg-photos/`.
 
@@ -46,17 +55,18 @@ The site imports original JPEGs from `/app/data/assets/` on Nibrun. Approving a 
 
 | Change | Source |
 | --- | --- |
-| Site copy and initial craft descriptions | [content.ts](apps/web/shared/content.ts) |
+| Interface labels, fallback copy and initial craft descriptions | [content.ts](apps/web/shared/content.ts) |
 | Original scarf IDs, initial stories, sizes and shop links | [products.ts](apps/web/shared/products.ts) |
 | Original photo IDs and public URLs | [photos.ts](apps/web/shared/photos.ts) |
 | Landing page, navigation and contacts | [site.tsx](apps/web/frontend/src/site.tsx) |
+| Atelier, bespoke projects and boutique | [editorial.tsx](apps/web/frontend/src/editorial.tsx) |
 | Craft details and gallery | [craft.tsx](apps/web/frontend/src/craft.tsx) and [collection.tsx](apps/web/frontend/src/collection.tsx) |
 | Routes | [routes](apps/web/frontend/src/routes) |
 | Styling | [styles.css](apps/web/frontend/src/styles.css) |
 
 Git and CI exclude image files.
 
-The [asset adapter](apps/web/backend/src/repositories/photos/repository.ts) and [MCP routes](apps/web/backend/src/routes/mcp/controller.ts) use the pinned internal modules shipped by `@context-use/context-use`. Check the import mapping, storage, migrations and OAuth browser tests on upgrades. Only asset and collection tools are registered. No public Context Use site, knowledge tools, face model or sync workers are mounted.
+The [asset adapter](apps/web/backend/src/repositories/photos/repository.ts) and [MCP routes](apps/web/backend/src/routes/mcp/controller.ts) use the pinned internal modules shipped by `@context-use/context-use`. Check the import mapping, storage, migrations and OAuth browser tests on upgrades. Only Page, Asset and collection tools are registered. No public Context Use site, face model or sync workers are mounted.
 
 ## Check and deploy
 

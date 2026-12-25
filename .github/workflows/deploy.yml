@@ -92,7 +92,7 @@ jobs:
               curl -fsS --max-time 15 "$SITE/" | grep -F '<html lang="it">' >/dev/null
               curl -fsS --max-time 15 "$SITE/?lang=en" | grep -F '<html lang="en">' >/dev/null
               curl -fsS --max-time 15 "$SITE/api/homepage" |
-                jq -r '[.hero, .craft[], .gallery[]] | map(select(. != null) | .photo) | unique[]' |
+                jq -r '[.hero, .craft[], .bespoke[], .gallery[]] | map(select(. != null) | .photo) | unique[]' |
                 while IFS= read -r photo; do
                   [[ "$photo" =~ ^[a-z0-9-]+$ ]] || exit 1
                   curl -fsS --max-time 15 "$SITE/assets/$photo.jpg" -o /dev/null

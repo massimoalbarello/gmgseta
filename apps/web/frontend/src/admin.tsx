@@ -52,7 +52,7 @@ function Dashboard() {
         )}
       </header>
       <main>
-        <p className="eyebrow">Photography / Context Use</p>
+        <p className="eyebrow">GMG Seta / Context Use</p>
         {account.isPending && <p role="status">Loading connections…</p>}
         {account.error && (
           <p role="alert">
@@ -94,7 +94,7 @@ function Login({ setup }: { setup: boolean }) {
       <p>
         {setup
           ? 'Use the one-time setup code from the server settings to register the first passkey.'
-          : 'Use your passkey to manage MCP connections to the photo library.'}
+          : 'Use your passkey to manage MCP connections to the website library.'}
       </p>
       <form
         onSubmit={(event) => {
@@ -140,7 +140,7 @@ function Connections({
       <h1>MCP connections</h1>
       <p>
         Add this server URL to your MCP client. Choose OAuth, then return here to approve access to
-        the photo library.
+        the website library.
       </p>
       <div className="endpoint">
         <code>{url}</code>
@@ -180,7 +180,7 @@ function Client({ client }: { client: { id: string; name: string; createdAt: str
         type="button"
         disabled={archive.isPending}
         onClick={() => {
-          if (window.confirm(`Revoke photo library access for ${client.name}?`)) {
+          if (window.confirm(`Revoke website library access for ${client.name}?`)) {
             archive.mutate(client.id);
           }
         }}
@@ -225,8 +225,8 @@ function Consent({
       <h1>Connect a client</h1>
       <p>
         <strong>{suggestion || 'This client'}</strong> will be able to view, download, upload,
-        rename and archive photographs. It can also publish pictures and bilingual text through
-        homepage collections. You can revoke access at any time.
+        rename and archive photographs. It can read, edit and archive pages and publish copy and
+        photos through homepage collections. You can revoke access at any time.
       </p>
       <p className="identity">
         {verified ?? 'Unverified client. Only approve a connection you started.'}

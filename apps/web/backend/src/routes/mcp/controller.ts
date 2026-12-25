@@ -12,8 +12,10 @@ import { AssetTransferCapabilities } from 'context-assets/routes/mcp/assets/tran
 import { createAssetTransferController } from 'context-assets/routes/mcp/assets/transfer-controller.ts';
 import { registerCollectionTools } from 'context-assets/routes/mcp/collections/tools.ts';
 import { createMcpController } from 'context-assets/routes/mcp/controller.ts';
+import { registerKnowledgePageTools } from 'context-assets/routes/mcp/pages/tools.ts';
 import type { AssetsServiceContract } from 'context-assets/services/assets/service.ts';
 import type { CollectionsServiceContract } from 'context-assets/services/collections/service.ts';
+import type { KnowledgePagesServiceContract } from 'context-assets/services/knowledge-pages/service.ts';
 import type { McpClientAuthorizationsServiceContract } from 'context-assets/services/mcp-client-authorizations/service.ts';
 import type { OwnerRegistrationServiceContract } from 'context-assets/services/owner-registration/service.ts';
 import { Elysia } from 'elysia';
@@ -36,6 +38,7 @@ export function connections({
   clientAuthorizationsService,
   assetsService,
   collectionsService,
+  pagesService,
 }: {
   auth: Auth;
   baseUrl: URL;
@@ -44,6 +47,7 @@ export function connections({
   clientAuthorizationsService: McpClientAuthorizationsServiceContract;
   assetsService: AssetsServiceContract;
   collectionsService: CollectionsServiceContract;
+  pagesService: KnowledgePagesServiceContract;
 }) {
   // Context Use otherwise lets the first public visitor claim the instance.
   const protectedAuth: Auth = {
@@ -66,17 +70,12 @@ export function connections({
         { name: 'gmgseta', version: '1.0.0' },
         {
           instructions:
-            'Manage GMG Seta photographs. Upload JPEG, PNG or WebP images up to 10 MiB and 20 megapixels. Uploads are private. Only when explicitly asked to publish, use update_resource_collections with homepage-gallery, homepage-hero or homepage-craft and all four text fields title-it, text-it, title-en, text-en. Optional order sorts numerically, lowest first. In homepage-gallery share scarf-id to group photos under one cover. Removing membership unpublishes.',
+            'Manage GMG Seta editorial pages and photos. Upload JPEG, PNG or WebP up to 10 MiB and 20 megapixels. Creation is private. Only publish on explicit request using update_resource_collections. Use homepage-hero, homepage-craft (studio or detail), homepage-bespoke (project) or homepage-gallery (scarf or boutique). Photos need title-it, text-it, title-en, text-en. Match group-id for views of one scarf or steps in one project. Pages need role intro, language it or en. The public site reads the H1 and first paragraph (up to 280 characters). Lower order wins. Each photo displays once. Remove membership to unpublish.',
         },
       );
       registerAssetTools({ server, principal, assetsService, transferCapabilities });
-      registerCollectionTools({
-        server,
-        principal,
-        collectionsService,
-        // The photograph library has no knowledge pages.
-        pagesService: { update: () => Promise.resolve({ state: 'not_found' as const }) },
-      });
+      registerKnowledgePageTools({ server, principal, pagesService });
+      registerCollectionTools({ server, principal, collectionsService, pagesService });
       return server;
     },
   });

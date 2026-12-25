@@ -56,6 +56,14 @@ try {
   await page.reload();
   await page.getByRole('heading', { name: 'A thread of beauty.' }).waitFor();
   await checkPublicPage(page);
+  assert.equal(
+    await page.getByRole('link', { name: 'Create with us' }).getAttribute('href'),
+    '#su-misura',
+  );
+  assert.equal(
+    await page.getByRole('link', { name: 'Discover INTRECCI' }).getAttribute('href'),
+    '#creazioni',
+  );
   const tabs = page.getByRole('tab');
   await tabs.first().click();
   await page.keyboard.press('ArrowRight');

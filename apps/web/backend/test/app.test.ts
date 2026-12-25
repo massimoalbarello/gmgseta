@@ -18,7 +18,10 @@ test('only hashed bundles are immutable and missing resources never return landi
     revision: 'test',
     photos: { read: () => Promise.resolve(null) },
     connections: new Elysia(),
-    homepage: { current: () => Promise.resolve({ hero: null, craft: [], gallery: [] }) },
+    homepage: {
+      current: () =>
+        Promise.resolve({ hero: null, craft: [], bespoke: [], gallery: [], introductions: {} }),
+    },
     renderPage: ({ template }) => Promise.resolve(template),
   });
   const request = (path: string) => app.handle(new Request(`http://localhost${path}`));

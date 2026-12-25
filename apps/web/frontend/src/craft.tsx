@@ -109,7 +109,7 @@ export function Craft({ language, pictures }: { language: Language; pictures: Pi
     event.currentTarget.querySelectorAll('button')[index]?.focus();
   }
   return (
-    <section className="craft section" id="dettagli" aria-labelledby="craft-title">
+    <section className="craft section" aria-labelledby="craft-title">
       <div className="section-top">
         <p className="eyebrow">{c.craftEyebrow}</p>
         <span className="section-index">{c.craftIndex}</span>

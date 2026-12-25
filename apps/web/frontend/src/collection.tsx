@@ -1,12 +1,20 @@
 import { useState } from 'react';
 import { copy, type Language } from '../../shared/content';
-import type { Picture } from '../../shared/homepage';
+import type { Editorial, Picture } from '../../shared/homepage';
 import { photoUrl } from '../../shared/photos';
 import { products } from '../../shared/products';
 import { ScarfDialog } from './scarf-dialog';
 import { groupScarves, type Scarf } from './scarves';
 
-export function Collection({ language, pictures }: { language: Language; pictures: Picture[] }) {
+export function Collection({
+  language,
+  pictures,
+  intro,
+}: {
+  language: Language;
+  pictures: Picture[];
+  intro?: Editorial;
+}) {
   const c = copy[language];
   const [selected, setSelected] = useState<Scarf>();
   const scarves = groupScarves(pictures);
@@ -14,19 +22,27 @@ export function Collection({ language, pictures }: { language: Language; picture
     return null;
   }
   return (
-    <section className="collection section" id="creazioni" aria-labelledby="collection-title">
+    <section className="collection section" aria-labelledby="collection-title">
       <div className="section-top">
         <p className="eyebrow">{c.collectionEyebrow}</p>
         <span className="section-index">{c.collectionIndex}</span>
       </div>
       <div className="collection-intro">
         <h2 id="collection-title">
-          {c.collectionTitle[0]}
-          <br /> <em>{c.collectionTitle[1]}</em>
+          {intro?.title ?? (
+            <>
+              {c.collectionTitle[0]}
+              <br /> <em>{c.collectionTitle[1]}</em>
+            </>
+          )}
         </h2>
         <p>
-          {scarves.length === products.length ? c.collectionCopy[0] : c.galleryIntro}
-          <br /> {c.collectionCopy[1]}
+          {intro?.text ?? (
+            <>
+              {scarves.length === products.length ? c.collectionCopy[0] : c.galleryIntro}
+              <br /> {c.collectionCopy[1]}
+            </>
+          )}
         </p>
       </div>
       <div className="products">

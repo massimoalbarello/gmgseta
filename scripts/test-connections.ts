@@ -148,15 +148,21 @@ async function uploadPhoto({
   const tools = await response.json();
   assert.deepEqual(tools.result.tools.map((tool: { name: string }) => tool.name).sort(), [
     'archive_asset',
+    'archive_knowledge_page',
     'create_asset_upload',
     'create_collection',
+    'create_knowledge_page',
     'list_assets',
     'list_collections',
+    'list_knowledge_pages',
     'query_collection',
     'read_asset',
     'read_collection',
+    'read_hypermedia_curation_guide',
+    'read_knowledge_page',
     'update_asset',
     'update_collection',
+    'update_knowledge_page',
     'update_resource_collections',
   ]);
   const photos = await call({
@@ -216,7 +222,7 @@ async function checkGrouping({
   const scarf = products[0];
   const cards = page.locator('.products .product');
   const dialog = page.getByRole('dialog');
-  await update({ 'homepage-gallery': { 'scarf-id': scarf.photo, order: '11' } });
+  await update({ 'homepage-gallery': { 'group-id': scarf.photo, order: '11' } });
   await page.reload();
   await cards.first().getByText('2 photos').waitFor();
   assert.equal(await cards.count(), products.length);
@@ -239,7 +245,7 @@ async function checkGrouping({
   await dialog.getByRole('heading', { name: scarf.title }).waitFor();
   await page.keyboard.press('Escape');
 
-  await update({ 'homepage-gallery': { 'scarf-id': null, order: '15' } });
+  await update({ 'homepage-gallery': { 'group-id': null, order: '15' } });
   await page.reload();
   await cards.nth(1).getByText('Silk waves').waitFor();
   assert.equal(await cards.count(), products.length + 1);
@@ -256,6 +262,7 @@ async function checkPublishing({
 }) {
   const collections = await tool({ name: 'list_collections', args: {} });
   assert.deepEqual(collections.items.map((row: { readableId: string }) => row.readableId).sort(), [
+    'homepage-bespoke',
     'homepage-craft',
     'homepage-gallery',
     'homepage-hero',
@@ -297,23 +304,114 @@ async function checkPublishing({
   const edited = 'Changed </script><script>window.injected=true</script>';
   await update({
     'homepage-gallery': { 'text-en': edited },
-    'homepage-hero': item,
-    'homepage-craft': item,
   });
   await page.reload();
   await page.getByText(edited, { exact: true }).first().waitFor();
+  assert.equal(await page.evaluate(() => 'injected' in window), false);
+  await update({
+    'homepage-hero': item,
+    'homepage-craft': item,
+    'homepage-bespoke': { ...item, 'group-id': 'flora' },
+  });
+  await page.reload();
+  await page.locator('.hero-visual img[src*="unused-shot"]').waitFor();
+  assert.equal(await page.locator('img[src*="unused-shot"]').count(), 1);
+  await update({ 'homepage-hero': null });
+  await page.reload();
   await page.getByRole('tab', { name: /Silk waves/ }).click();
   await page.getByRole('tabpanel').getByText('Como silk').waitFor();
-  assert.equal(
-    await page.locator('.hero-visual img').getAttribute('src'),
-    '/assets/unused-shot.jpg',
-  );
-  assert.equal(await page.evaluate(() => 'injected' in window), false);
-  await update({ 'homepage-gallery': null, 'homepage-craft': null, 'homepage-hero': null });
+  await update({ 'homepage-craft': { role: 'studio' } });
+  await page.reload();
+  await page.locator('.studio').getByText('Silk waves').waitFor();
+  const placeDetail = (fields: object | null) =>
+    tool({
+      name: 'update_resource_collections',
+      args: {
+        address: `context-use://asset/${products[0].photo}`,
+        collections: { 'homepage-bespoke': fields },
+        changeMessage: 'Check project steps',
+      },
+    });
+  await placeDetail({ ...item, 'title-en': 'Finished gift', 'group-id': 'flora', order: '12' });
+  await update({ 'homepage-craft': null, 'homepage-bespoke': { order: '10' } });
+  await page.reload();
+  const project = page.getByRole('article', { name: 'Silk waves' });
+  await project.waitFor();
+  assert.equal(await page.locator('img[src*="unused-shot"]').count(), 1);
+  await project.getByRole('button', { name: /Finished gift/ }).click();
+  await project.getByRole('img', { name: 'Finished gift' }).waitFor();
+  assert.equal(await page.locator('img[src*="collection-blossom"]').count(), 1);
+  await placeDetail(null);
+  await update({
+    'homepage-bespoke': null,
+    'homepage-gallery': { role: 'boutique', 'text-en': 'Visit the studio' },
+  });
+  await page.reload();
+  await page.getByRole('region', { name: 'The boutique' }).getByText('Visit the studio').waitFor();
+  await update({ 'homepage-gallery': null });
   assert.equal((await page.request.get(photoUrl)).status(), notFound);
   await page.reload();
   await page.getByRole('heading', { name: 'A thread of beauty.' }).waitFor();
   assert.equal(await page.locator('img[src*="unused-shot"]').count(), 0);
+}
+
+async function checkPages({
+  page,
+  origin,
+  tool,
+}: {
+  page: Page;
+  origin: string;
+  tool: Awaited<ReturnType<typeof uploadPhoto>>['tool'];
+}) {
+  const { guide_version } = await tool({ name: 'read_hypermedia_curation_guide', args: {} });
+  const changeMessage = 'Test homepage introductions';
+  const create = async (markdown: string) =>
+    (
+      await tool({
+        name: 'create_knowledge_page',
+        args: { markdown, guide_version, changeMessage },
+      })
+    ).address;
+  const english = await create(
+    '# The silk archive\n\nPrinted in **Como**.\n\nPrivate research notes.',
+  );
+  const italian = await create('# Archivio tessile\n\nStampato a Como.');
+  const place = ({ address, fields }: { address: string; fields: object | null }) =>
+    tool({
+      name: 'update_resource_collections',
+      args: { address, changeMessage, collections: { 'homepage-craft': fields } },
+    });
+  const current = async () => await (await page.request.get(`${origin}/api/homepage`)).text();
+  await place({ address: english, fields: { language: 'en' } });
+  assert.ok(!(await current()).includes('The silk archive'));
+  await place({ address: english, fields: { role: 'intro' } });
+  await place({ address: italian, fields: { role: 'intro', language: 'it' } });
+  assert.ok(!(await current()).includes('Private research notes'));
+  await page.goto(`${origin}/?lang=en`);
+  await page.getByRole('heading', { name: 'The silk archive' }).waitFor();
+  await page.getByText('Printed in Como.', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'IT', exact: true }).click();
+  await page.getByRole('heading', { name: 'Archivio tessile' }).waitFor();
+  const { revisionNumber } = await tool({
+    name: 'read_knowledge_page',
+    args: { address: italian },
+  });
+  await tool({
+    name: 'update_knowledge_page',
+    args: {
+      guide_version,
+      expectedRevisionNumber: revisionNumber,
+      address: italian,
+      changeMessage,
+      markdown: '# Archivio tessile\n\nSeta e colore.',
+    },
+  });
+  await page.reload();
+  await page.getByText('Seta e colore.', { exact: true }).waitFor();
+  await place({ address: italian, fields: null });
+  await place({ address: english, fields: null });
+  assert.ok(!(await current()).includes('Archivio tessile'));
 }
 
 export async function testConnections(input: Check) {
@@ -325,6 +423,7 @@ export async function testConnections(input: Check) {
   const access = await connect({ ...input, client });
   const { list, tool } = await uploadPhoto({ client, origin, access });
   await checkPublishing({ page, origin, tool });
+  await checkPages({ page, origin, tool });
   await page.goto(`${origin}/admin`);
   await page.getByText('Studio client').waitFor();
   await page.getByText(`${origin}/mcp`).waitFor();

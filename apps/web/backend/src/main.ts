@@ -7,9 +7,11 @@ import { createOwnerAuth } from 'context-assets/lib/auth/owner-auth.ts';
 import { createLocalStorage } from 'context-assets/lib/storage/client.ts';
 import { AssetsRepository } from 'context-assets/repositories/assets/repository.ts';
 import { CollectionsRepository } from 'context-assets/repositories/collections/repository.ts';
+import { KnowledgePagesRepository } from 'context-assets/repositories/knowledge-pages/repository.ts';
 import { McpClientAuthorizationsRepository } from 'context-assets/repositories/mcp-client-authorizations/repository.ts';
 import { OwnerRegistrationRepository } from 'context-assets/repositories/owner-registration/repository.ts';
 import { CollectionsService } from 'context-assets/services/collections/service.ts';
+import { KnowledgePagesService } from 'context-assets/services/knowledge-pages/service.ts';
 import { McpClientAuthorizationsService } from 'context-assets/services/mcp-client-authorizations/service.ts';
 import { OwnerRegistrationService } from 'context-assets/services/owner-registration/service.ts';
 import { createApp } from '#backend/app.ts';
@@ -41,9 +43,14 @@ const resources = new AsyncDisposableStack();
 try {
   const db = await openPhotoDatabase(dataFolder);
   resources.defer(() => db.close());
+  const storage = createLocalStorage({ dataFolder });
+  const pagesService = new KnowledgePagesService({
+    pages: new KnowledgePagesRepository(db),
+    storage,
+  });
   const assetsService = new PhotoAssets({
     assets: new AssetsRepository(db),
-    storage: createLocalStorage({ dataFolder }),
+    storage,
   });
   const photos = new PhotoService(
     new PhotoRepository({ db, assets: assetsService, source: join(data, 'assets') }),
@@ -86,6 +93,7 @@ try {
     ownerRegistrationService,
     clientAuthorizationsService,
     assetsService,
+    pagesService,
     collectionsService,
   });
   resources.defer(mcp.close);
