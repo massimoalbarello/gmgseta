@@ -98,7 +98,7 @@ try {
   await checkNavigation(page);
   await page.screenshot({ path: 'artifacts/desktop.png' });
   await checkCover(page);
-  await page.getByRole('heading', { name: 'Soluzioni tessili su misura' }).waitFor();
+  await page.getByRole('heading', { name: 'Produzione per i brand di moda' }).waitFor();
   await page.getByRole('navigation').getByRole('link', { name: 'Per le aziende' }).click();
   await page.waitForURL(/#su-misura$/);
   assert.ok(
@@ -131,9 +131,9 @@ try {
   await page.getByRole('button', { name: 'Zoom out', pressed: true }).waitFor();
   await tabs.last().click();
   await page.getByRole('tabpanel').getByText('Two sides, two colourways.').waitFor();
-  await page.getByRole('heading', { name: 'Personalized Scarves' }).waitFor();
-  await page.getByText('Planning a wedding', { exact: false }).waitFor();
-  await page.getByRole('heading', { name: 'Custom Textile Solutions' }).waitFor();
+  await page.getByRole('heading', { name: 'Custom scarves' }).waitFor();
+  await page.getByText('Each piece carries your own label.', { exact: false }).waitFor();
+  await page.getByRole('heading', { name: 'Production for fashion brands' }).waitFor();
   const studio = page.getByRole('figure', { name: 'About us' });
   assert.equal(await studio.getByRole('button', { name: 'Pause slideshow' }).count(), 0);
   await studio.getByRole('heading', { name: 'At the design table' }).waitFor();
@@ -196,7 +196,7 @@ try {
       .getAttribute('href'),
     'mailto:stylist@gmgseta.com',
   );
-  await page.getByRole('heading', { name: 'Sciarpe Personalizzate' }).waitFor();
+  await page.getByRole('heading', { name: 'Sciarpe personalizzate' }).waitFor();
   for (const email of ['stylist', 'miriam', 'info']) {
     const address = `${email}@gmgseta.com`;
     assert.equal(

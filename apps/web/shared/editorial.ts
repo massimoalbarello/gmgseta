@@ -38,8 +38,8 @@ export const editorial = {
         en: 'The watercolour',
       },
       text: {
-        it: 'Per un matrimonio, un disegno di fiori ad acquerello nei toni del rosa, del lilla e dell’azzurro.',
-        en: 'A wedding scarf begins with flowers painted in washes of pink, lilac and blue.',
+        it: 'Dal disegno ad acquerello ricaviamo il motivo floreale da stampare sulla seta.',
+        en: 'We turn the original watercolour into a floral pattern for printing on silk.',
       },
       groupId: 'wedding-flora',
     },
