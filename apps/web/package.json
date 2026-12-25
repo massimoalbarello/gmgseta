@@ -19,6 +19,11 @@
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "@tanstack/react-router": "^1.170.32",
+    "@modelcontextprotocol/server": "2.6.0",
+    "@simplewebauthn/browser": "13.3.0",
+    "@tanstack/react-form": "^1.33.5",
+    "@tanstack/react-query": "^5.102.8",
+    "@elysiajs/eden": "^1.4.9",
     "@context-use/context-use": "0.1.0-beta.1615"
   },
   "devDependencies": {

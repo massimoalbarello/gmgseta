@@ -18,7 +18,7 @@ jobs:
       - name: Keep photography out of Git
         run: |
           if git ls-files | grep -Ei '\.(jpe?g|png|gif|webp|svg|avif|heic|tiff?)$'; then
-            echo 'Upload photos through the asset API.'
+            echo 'Upload photos through Context Use MCP.'
             exit 1
           fi
       - run: bun run check:all

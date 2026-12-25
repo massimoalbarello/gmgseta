@@ -1,8 +1,7 @@
 import type { PhotoRepositoryContract } from '#backend/repositories/photos/repository.ts';
-import { type Photo, publicPhoto } from '../../../../shared/photos';
+import { type Photo, publicPhotos } from '../../../../shared/photos';
+import { maxPhotoBytes, maxPixels } from './assets.ts';
 
-export const maxPhotoBytes = 10_485_760;
-const maxPixels = 20_000_000;
 export class PhotoService {
   private readonly repository: PhotoRepositoryContract;
   private readonly importing = new Map<Photo, Promise<void>>();
@@ -29,48 +28,30 @@ export class PhotoService {
     }
   }
 
-  list(offset: number) {
-    return this.repository.list(offset);
+  // The first approved client should see the original collection even on a quiet site.
+  async importSitePhotos() {
+    for (const name of publicPhotos) {
+      if (!(await this.repository.exists(name))) {
+        await this.ensureImported(name);
+      }
+    }
   }
+
   async read(name: Photo) {
     const stored = await this.repository.content(name);
     if (stored) {
       return stored;
     }
+    await this.ensureImported(name);
+    return this.repository.content(name);
+  }
+  private async ensureImported(name: Photo) {
     let pending = this.importing.get(name);
     if (!pending) {
       pending = this.importOriginal(name).finally(() => this.importing.delete(name));
       this.importing.set(name, pending);
     }
     await pending;
-    return this.repository.content(name);
-  }
-  async upload({ name, file }: { name: string; file: Blob }) {
-    // Even before the first read, an upload cannot claim a photo used by the site.
-    if (publicPhoto(name)) {
-      return 'conflict' as const;
-    }
-    if (!file.size || file.size > maxPhotoBytes) {
-      return 'invalid' as const;
-    }
-    const bytes = await this.normalize(file);
-    if (!bytes || bytes.length > maxPhotoBytes) {
-      return 'invalid' as const;
-    }
-    return this.repository.store({ name, bytes });
-  }
-  private async normalize(file: Blob) {
-    try {
-      const image = new Bun.Image(await file.bytes(), { maxPixels });
-      const meta = await image.metadata();
-      if (!['jpeg', 'png', 'webp'].includes(meta.format)) {
-        return null;
-      }
-      const quality = 92;
-      return await image.jpeg({ quality }).bytes();
-    } catch {
-      return null;
-    }
   }
 }
-export type PhotoServiceContract = Pick<PhotoService, 'list' | 'read' | 'upload'>;
+export type PhotoServiceContract = Pick<PhotoService, 'read'>;

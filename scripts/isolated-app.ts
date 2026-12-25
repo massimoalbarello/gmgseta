@@ -19,10 +19,10 @@ export async function startIsolatedApp({ compiled = false } = {}) {
   while (port === frontendPort) {
     frontendPort = availablePort();
   }
-  const origin = compiled ? `http://127.0.0.1:${port}` : `http://localhost:${frontendPort}`;
+  const origin = compiled ? `http://localhost:${port}` : `http://localhost:${frontendPort}`;
   const folder = await mkdtemp(join(tmpdir(), 'gmg-isolated-'));
   await createFixtures(folder);
-  const token = crypto.randomUUID();
+  const setupCode = crypto.randomUUID();
   const command = compiled
     ? [join(import.meta.dir, '../apps/web/dist/app')]
     : ['bun', 'run', '--no-orphans', 'dev'];
@@ -33,7 +33,7 @@ export async function startIsolatedApp({ compiled = false } = {}) {
     env: {
       ...process.env,
       DATA_FOLDER: folder,
-      ASSET_MANAGER_TOKEN: token,
+      ADMIN_SETUP_CODE: setupCode,
       NIBRUN_HOSTNAME: '',
       PORT: String(port),
       FRONTEND_PORT: String(frontendPort),
@@ -68,7 +68,7 @@ export async function startIsolatedApp({ compiled = false } = {}) {
         .then((response) => response.ok)
         .catch(() => false);
       if (ready) {
-        return { origin, child, stop, token };
+        return { origin, child, stop, setupCode };
       }
       await Bun.sleep(PROBE_INTERVAL_MS);
     }

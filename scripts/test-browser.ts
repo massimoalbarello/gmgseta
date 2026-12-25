@@ -3,13 +3,13 @@ import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { heroPhoto, photoUrl } from '../apps/web/shared/photos';
 import { products as catalogue } from '../apps/web/shared/products';
-import { sampleJpeg } from '../apps/web/test/fixtures';
 import { startIsolatedApp } from './isolated-app';
+import { testConnections } from './test-connections';
 
 const browser = await chromium.launch();
 const desktop = { width: 1440, height: 900 };
 const mobile = { width: 390, height: 844 };
-const notFound = 404;
+
 const errors: string[] = [];
 const app = await startIsolatedApp({ compiled: Bun.argv.includes('--compiled') }).catch(
   async (error) => {
@@ -76,16 +76,9 @@ try {
     await page.getByRole('link', { name: /Parliamo del vostro progetto/ }).getAttribute('href'),
     'mailto:stylist@gmgseta.com',
   );
-  const upload = await page.request.post(new URL('/api/photos/unused-shot', app.origin).href, {
-    headers: { authorization: `Bearer ${app.token}` },
-    multipart: { file: { name: 'new.jpg', mimeType: 'image/jpeg', buffer: sampleJpeg() } },
-  });
-  assert.ok(upload.ok());
-  assert.equal(
-    (await page.request.get(new URL('/assets/unused-shot.jpg', app.origin).href)).status(),
-    notFound,
-  );
-  await page.reload();
+  await page.setViewportSize(desktop);
+  await testConnections({ page, origin: app.origin, setupCode: app.setupCode });
+  await page.goto(app.origin);
   await page.locator(`img[src="${photoUrl(heroPhoto)}"]`).waitFor();
   assert.equal(await page.locator('img[src*="unused-shot"]').count(), 0);
   assert.deepEqual(errors, []);

@@ -18,7 +18,7 @@
     "dev": {
       "cache": false,
       "persistent": true,
-      "env": ["PORT", "FRONTEND_PORT", "DATA_FOLDER", "ASSET_MANAGER_TOKEN"]
+      "env": ["PORT", "FRONTEND_PORT", "DATA_FOLDER", "ADMIN_SETUP_CODE"]
     }
   }
 }

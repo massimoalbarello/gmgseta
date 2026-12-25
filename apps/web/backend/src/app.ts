@@ -1,5 +1,4 @@
-import { Elysia, redirect } from 'elysia';
-import { photoController } from '#backend/routes/api/photos/controller.ts';
+import { type AnyElysia, Elysia, redirect } from 'elysia';
 import type { FrontendAssetsServiceContract } from '#backend/services/frontend-assets/service.ts';
 import type { PhotoServiceContract } from '#backend/services/photos/service.ts';
 import { publicPhoto } from '../../shared/photos';
@@ -8,12 +7,12 @@ export function createApp({
   frontend,
   revision,
   photos,
-  token,
+  connections,
 }: {
   frontend: FrontendAssetsServiceContract;
   revision: string;
   photos: PhotoServiceContract;
-  token?: string;
+  connections: AnyElysia;
 }) {
   const routes = frontend.routes();
   return new Elysia()
@@ -21,10 +20,32 @@ export function createApp({
       set.headers['cache-control'] = 'no-store';
       return { status: 'ok', revision };
     })
-    .use(photoController({ photos, token }))
+    .use(connections)
+    .get('/admin.html', () => redirect('/admin'))
+    .get('/admin', ({ status }) => {
+      const response = routes.get('/admin.html')?.clone();
+      if (!response) {
+        return status('Not Found', { error: 'Not Found' });
+      }
+      response.headers.set('cache-control', 'no-store');
+      response.headers.set('content-security-policy', "frame-ancestors 'none'; base-uri 'none'");
+      response.headers.set('referrer-policy', 'no-referrer');
+      return response;
+    })
     .get('/index.html', ({ query }) => redirect(query.lang === 'en' ? '/?lang=en' : '/'))
     .get('/en.html', () => redirect('/?lang=en'))
-    .get('/*', async ({ path, query, status }) => {
+    .get(
+      '/',
+      ({ query, status }) =>
+        routes.get(query.lang === 'en' ? '/en.html' : '/')?.clone() ??
+        status('Not Found', { error: 'Not Found' }),
+    )
+    .get(
+      '/bundles/*',
+      ({ path, status }) =>
+        routes.get(path)?.clone() ?? status('Not Found', { error: 'Not Found' }),
+    )
+    .get('/assets/*', async ({ path, status }) => {
       const match = /^\/assets\/([a-z0-9-]+)\.jpg$/.exec(path);
       if (match) {
         const name = publicPhoto(match[1]!);
@@ -40,8 +61,7 @@ export function createApp({
           },
         });
       }
-      const file = path === '/' && query.lang === 'en' ? '/en.html' : path;
-      return routes.get(file)?.clone() ?? status('Not Found', { error: 'Not Found' });
+      return routes.get(path)?.clone() ?? status('Not Found', { error: 'Not Found' });
     });
 }
 export type App = ReturnType<typeof createApp>;

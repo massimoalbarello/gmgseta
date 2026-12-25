@@ -17,7 +17,9 @@ export default defineConfig({
       '^/assets/.*\\.jpg(?:[?].*)?$': {
         target: `http://localhost:${process.env.PORT ?? DEFAULT_BACKEND_PORT}`,
       },
-      '/api': { target: `http://localhost:${process.env.PORT ?? DEFAULT_BACKEND_PORT}` },
+      '^/(?:api|mcp|\\.well-known)(?:/|$)': {
+        target: `http://localhost:${process.env.PORT ?? DEFAULT_BACKEND_PORT}`,
+      },
     },
   },
   plugins: [

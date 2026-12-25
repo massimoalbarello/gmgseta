@@ -14,7 +14,7 @@ test('standalone binary embeds both languages and reopens its external photo lib
     const config = {
       executable: join(import.meta.dir, '../dist/app'),
       cwd: folder,
-      env: { DATA_FOLDER: dataFolder, NIBRUN_HOSTNAME: '', ASSET_MANAGER_TOKEN: '' },
+      env: { DATA_FOLDER: dataFolder, NIBRUN_HOSTNAME: '', ADMIN_SETUP_CODE: '' },
     };
     await using app = await startBinary(config);
     const health = await app.request({ path: '/api/health' });
@@ -40,8 +40,12 @@ test('standalone binary embeds both languages and reopens its external photo lib
         expect(response.headers.get('content-type')).toContain('javascript');
       }
     }
-    const unauthorized = 401;
-    expect((await app.request({ path: '/api/photos' })).status).toBe(unauthorized);
+    const notFound = 404;
+    const forbidden = 403;
+    expect((await app.request({ path: '/api/photos' })).status).toBe(notFound);
+    expect(
+      (await app.request({ path: '/api/auth/passkey/generate-register-options' })).status,
+    ).toBe(forbidden);
     await app.stop();
     await rm(join(dataFolder, 'assets'), { recursive: true });
     await using restarted = await startBinary(config);

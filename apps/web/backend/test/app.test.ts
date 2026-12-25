@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { Elysia } from 'elysia';
 import { createApp } from '#backend/app.ts';
 import { FrontendAssetsService } from '#backend/services/frontend-assets/service.ts';
 
@@ -15,11 +16,8 @@ test('only hashed bundles are immutable and missing resources never return landi
   const app = createApp({
     frontend,
     revision: 'test',
-    photos: {
-      list: () => Promise.resolve({ items: [], total: 0 }),
-      read: () => Promise.resolve(null),
-      upload: () => Promise.resolve('invalid'),
-    },
+    photos: { read: () => Promise.resolve(null) },
+    connections: new Elysia(),
   });
   const request = (path: string) => app.handle(new Request(`http://localhost${path}`));
   for (const path of [
@@ -27,7 +25,7 @@ test('only hashed bundles are immutable and missing resources never return landi
     '/api/notes',
     '/api/auth/get-session',
     '/assets/missing.jpg',
-    '/admin',
+    '/api/photos',
     '/manage',
     '/manage.html',
   ]) {
