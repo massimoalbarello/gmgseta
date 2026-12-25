@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { copy, type Language } from '../../shared/content';
 import type { Homepage } from '../../shared/homepage';
 import { heroPhoto, photoUrl } from '../../shared/photos';
@@ -9,65 +9,48 @@ import { Boutique, Projects, Studio } from './editorial';
 const email = 'stylist@gmgseta.com';
 
 function Header({
-  homepage,
+  hasCollection,
+  hasBoutique,
   language,
   onChange,
 }: {
-  homepage: Homepage;
+  hasCollection: boolean;
+  hasBoutique: boolean;
   language: Language;
   onChange: (language: Language) => void;
 }) {
   const c = copy[language];
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    const close = () => setOpen(false);
-    window.addEventListener('hashchange', close);
-    return () => window.removeEventListener('hashchange', close);
-  }, []);
   return (
     <header id="top" className="site-header">
-      <nav id="navigation" className={open ? 'nav-left open' : 'nav-left'} aria-label={c.mainNav}>
-        <a href="#dettagli">{c.navCraft}</a>
-        {homepage.gallery.length > 0 && <a href="#creazioni">{c.navCollection}</a>}
-        <a className="mobile-bespoke" href="#su-misura">
-          {c.navBespoke}
-        </a>
-      </nav>
       <a className="brand" href="#top" aria-label="GMG Seta home">
         GMG SETA<span>COMO · ITALIA</span>
       </a>
-      <div className="nav-right">
-        <a href="#su-misura">{c.navBespoke}</a>
-        <fieldset className="languages" aria-label="Lingua / Language">
-          <button
-            type="button"
-            lang="it"
-            aria-pressed={language === 'it'}
-            onClick={() => onChange('it')}
-          >
-            IT
-          </button>
-          <span>/</span>
-          <button
-            type="button"
-            lang="en"
-            aria-pressed={language === 'en'}
-            onClick={() => onChange('en')}
-          >
-            EN
-          </button>
-        </fieldset>
+      <fieldset className="languages" aria-label="Lingua / Language">
         <button
           type="button"
-          className="menu-toggle"
-          aria-controls="navigation"
-          aria-expanded={open}
-          aria-label={open ? c.menuClose : c.menuOpen}
-          onClick={() => setOpen(!open)}
+          lang="it"
+          aria-pressed={language === 'it'}
+          onClick={() => onChange('it')}
         >
-          Menu {open ? '−' : '+'}
+          IT
         </button>
-      </div>
+        <span>/</span>
+        <button
+          type="button"
+          lang="en"
+          aria-pressed={language === 'en'}
+          onClick={() => onChange('en')}
+        >
+          EN
+        </button>
+      </fieldset>
+      <nav className="section-links" aria-label={c.mainNav}>
+        <a href="#su-misura">{c.navBespoke}</a>
+        <a href="#dettagli">{c.navCraft}</a>
+        {hasCollection && <a href="#creazioni">{c.navCollection}</a>}
+        {hasBoutique && <a href="#boutique">{c.navBoutique}</a>}
+        <a href="#contatti">{c.navContact}</a>
+      </nav>
     </header>
   );
 }
@@ -90,10 +73,18 @@ export function Site({
   useEffect(() => {
     document.documentElement.lang = language;
     document.title = c.title;
-  }, [language, c.title]);
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute('content', hero?.text ?? c.heroDescription);
+  }, [language, c.title, c.heroDescription, hero?.text]);
   return (
     <>
-      <Header homepage={homepage} language={language} onChange={onChange} />
+      <Header
+        hasCollection={scarves.length > 0}
+        hasBoutique={boutique.length > 0}
+        language={language}
+        onChange={onChange}
+      />
       <main>
         <section className="hero" aria-labelledby="hero-title">
           {homepage.hero && (
@@ -127,7 +118,7 @@ export function Site({
                 <span>{c.heroCta}</span>
                 <span aria-hidden="true">↘</span>
               </a>
-              {homepage.gallery.length > 0 && (
+              {scarves.length > 0 && (
                 <a className="text-link" href="#creazioni">
                   <span>{c.collectionCta}</span>
                   <span aria-hidden="true">↘</span>
@@ -135,24 +126,6 @@ export function Site({
               )}
             </div>
           </div>
-        </section>
-        <section className="atelier" id="dettagli" aria-labelledby="atelier-title">
-          <div className="manifesto">
-            <p className="eyebrow">{c.manifestoEyebrow}</p>
-            <h2 id="atelier-title">
-              {studio?.title ?? (
-                <>
-                  {c.manifestoTitle[0]} <em>{c.manifestoTitle[1]}</em>
-                </>
-              )}
-            </h2>
-            <p className="manifesto-copy">{studio?.text ?? c.manifestoCopy}</p>
-          </div>
-          <Studio
-            language={language}
-            pictures={homepage.craft.filter((p) => p.role === 'studio')}
-          />
-          <Craft language={language} pictures={homepage.craft.filter((p) => p.role !== 'studio')} />
         </section>
         <section className="bespoke" id="su-misura" aria-labelledby="bespoke-title">
           <div className="bespoke-copy">
@@ -177,18 +150,33 @@ export function Site({
           </div>
           <Projects language={language} pictures={homepage.bespoke} />
         </section>
-        {homepage.gallery.length > 0 && (
-          <div id="creazioni">
-            <Collection
-              language={language}
-              pictures={scarves}
-              intro={homepage.introductions.gallery?.[language]}
-            />
-            <Boutique language={language} pictures={boutique} />
+        <section className="atelier" id="dettagli" aria-labelledby="atelier-title">
+          <div className="manifesto">
+            <p className="eyebrow">{c.manifestoEyebrow}</p>
+            <h2 id="atelier-title">
+              {studio?.title ?? (
+                <>
+                  {c.manifestoTitle[0]} <em>{c.manifestoTitle[1]}</em>
+                </>
+              )}
+            </h2>
+            <p className="manifesto-copy">{studio?.text ?? c.manifestoCopy}</p>
           </div>
-        )}
+          <Studio
+            language={language}
+            pictures={homepage.craft.filter((p) => p.role === 'studio')}
+          />
+          <Craft language={language} pictures={homepage.craft.filter((p) => p.role !== 'studio')} />
+        </section>
+
+        <Collection
+          language={language}
+          pictures={scarves}
+          intro={homepage.introductions.gallery?.[language]}
+        />
+        <Boutique language={language} pictures={boutique} />
       </main>
-      <footer>
+      <footer id="contatti">
         <div className="footer-top">
           <a className="footer-brand" href="#top">
             GMG SETA

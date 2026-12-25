@@ -358,7 +358,7 @@ async function checkPublishing({
   await update({ 'homepage-gallery': null });
   assert.equal((await page.request.get(photoUrl)).status(), notFound);
   await page.reload();
-  await page.getByRole('heading', { name: 'A thread of beauty.' }).waitFor();
+  await page.getByRole('heading', { name: 'Silk scarves made in Italy.' }).waitFor();
   assert.equal(await page.locator('img[src*="unused-shot"]').count(), 0);
 }
 

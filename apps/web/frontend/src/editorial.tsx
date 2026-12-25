@@ -70,7 +70,7 @@ export function Boutique({ pictures, language }: Props) {
     return null;
   }
   return (
-    <section className="boutique" aria-label={c.boutique}>
+    <section id="boutique" className="boutique" aria-label={c.boutique}>
       {pictures.map((p) => (
         <figure key={p.photo}>
           <img loading="lazy" src={photoUrl(p.photo)} alt={p.title[language]} />

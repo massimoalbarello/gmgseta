@@ -51,15 +51,16 @@ em {
   font-weight: 400;
 }
 .site-header {
-  height: 156px;
-  margin: 0 4.4%;
+  padding-top: 24px;
+  margin: 0 25px;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: 25px;
+  row-gap: 18px;
 }
 .brand {
-  font: 400 65px / 0.9 var(--serif);
+  grid-column: 2;
+  font: 400 55px / 0.9 var(--serif);
   letter-spacing: -3px;
   text-align: center;
   white-space: nowrap;
@@ -71,36 +72,30 @@ em {
   letter-spacing: 3.4px;
   margin-top: 17px;
 }
-.nav-left,
-.nav-right {
+.section-links {
+  grid-column: 1 / -1;
   display: flex;
+  justify-content: center;
   align-items: center;
-  gap: 27px;
-  font-size: 11px;
+  gap: clamp(24px, 5vw, 85px);
+  border-top: 1px solid var(--line);
 }
-.nav-left a,
-.nav-right > a {
-  position: relative;
+.section-links a {
+  display: grid;
+  place-items: center;
+  min-height: 52px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition:
+    color 0.2s,
+    border-color 0.2s;
 }
-.nav-left a:after,
-.nav-right > a:after {
-  content: "";
-  position: absolute;
-  bottom: -4px;
-  left: 0;
-  width: 100%;
-  height: 1px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.25s;
-}
-.nav-left a:hover:after,
-.nav-right > a:hover:after {
-  transform: scaleX(1);
-}
-.nav-right {
-  justify-content: flex-end;
+.section-links a:hover,
+.section-links a:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 .languages {
   border: 0;
@@ -111,12 +106,12 @@ em {
   align-items: center;
   gap: 6px;
   font-size: 9px;
-  margin-left: 18px;
+  justify-self: end;
 }
 .languages button {
   background: none;
-  font-size: 10px;
-  min-height: 40px;
+  font-size: 12px;
+  min-height: 44px;
   padding: 5px;
   color: var(--muted);
 }
@@ -127,10 +122,6 @@ em {
 }
 .languages > span {
   color: var(--line);
-}
-.menu-toggle,
-.mobile-bespoke {
-  display: none;
 }
 .hero {
   background: #393a30;
@@ -205,11 +196,11 @@ em {
   color: #fff8e9;
 }
 h1 {
-  font: 400 clamp(86px, 8.4vw, 135px) / 1.02 var(--serif);
+  font: 400 clamp(62px, 7.1vw, 116px) / 1.05 var(--serif);
   letter-spacing: -3.7px;
 }
 .hero-content h1 {
-  max-width: min(100%, 13ch);
+  max-width: min(100%, 17ch);
   text-wrap: balance;
 }
 .hero-actions {
@@ -218,7 +209,6 @@ h1 {
   column-gap: 35px;
 }
 
-.hero-description,
 .manifesto-copy,
 .collection-intro > p {
   max-width: min(410px, 100%);
@@ -233,8 +223,9 @@ main {
   overflow-wrap: anywhere;
 }
 .hero-description {
+  max-width: min(470px, 100%);
   margin-top: 30px;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.8;
   color: #fff8e9;
 }
@@ -651,17 +642,11 @@ dialog::backdrop {
     max-width: 1920px;
     margin: auto;
   }
-  .site-header {
-    height: 175px;
-  }
   .hero {
     height: 800px;
   }
   .hero-content {
     padding-left: 7%;
-  }
-  .hero-content h1 {
-    font-size: 145px;
   }
   .hero-description {
     font-size: 14px;
@@ -672,18 +657,10 @@ dialog::backdrop {
 }
 @media (max-width: 1100px) {
   .site-header {
-    height: 135px;
+    margin: 0 20px;
   }
   .brand {
-    font-size: 53px;
-  }
-  .nav-left,
-  .nav-right {
-    gap: 18px;
-    font-size: 10px;
-  }
-  .languages {
-    margin-left: 5px;
+    font-size: 48px;
   }
   .hero {
     min-height: 610px;
@@ -691,9 +668,6 @@ dialog::backdrop {
   }
   .hero-content {
     padding-left: 6%;
-  }
-  .hero h1 {
-    font-size: 101px;
   }
   .hero-visual figcaption {
     right: 26px;
@@ -786,8 +760,8 @@ dialog::backdrop {
     scroll-padding-top: 20px;
   }
   .site-header {
-    height: 111px;
-    margin: 0 6%;
+    margin: 0 12px;
+    padding-top: 18px;
     grid-template-columns: 1fr auto;
     gap: 10px;
   }
@@ -795,6 +769,7 @@ dialog::backdrop {
     grid-column: 1;
     grid-row: 1;
     justify-self: start;
+    margin-left: 8px;
     font-size: 36px;
     padding-top: 5px;
     letter-spacing: -1.7px;
@@ -804,49 +779,22 @@ dialog::backdrop {
     letter-spacing: 2.3px;
     margin-top: 12px;
   }
-  .nav-right {
-    grid-column: 2;
-    grid-row: 1;
-    gap: 17px;
-  }
-  .nav-right > a {
-    display: none;
-  }
   .languages {
-    gap: 2px;
-    margin-left: 0;
+    gap: 1px;
   }
   .languages button {
-    padding: 4px;
-    min-width: 23px;
-    font-size: 9px;
+    min-width: 32px;
+    font-size: 11px;
   }
-  .menu-toggle {
-    display: block;
-    font-size: 9px;
-    min-height: 42px;
-    background: none;
-    padding: 0;
+  .section-links {
+    justify-content: space-evenly;
+    gap: 0;
+    flex-wrap: wrap;
   }
-  .nav-left {
-    display: none;
-    position: absolute;
-    top: 110px;
-    left: 0;
-    right: 0;
-    background: var(--paper);
-    padding: 25px 6%;
-    z-index: 10;
-    flex-direction: column;
-    align-items: flex-start;
-    border-bottom: 1px solid var(--line);
-    font-size: 14px;
-  }
-  .nav-left.open {
-    display: flex;
-  }
-  .nav-left.open .mobile-bespoke {
-    display: block;
+  .section-links a {
+    flex: auto;
+    min-height: 46px;
+    font-size: clamp(10px, 2.95vw, 13px);
   }
   .hero {
     margin: 0 12px;
@@ -871,14 +819,14 @@ dialog::backdrop {
     margin-bottom: 26px;
   }
   .hero h1 {
-    font-size: clamp(56px, 17vw, 104px);
+    font-size: clamp(32px, 10.7vw, 74px);
     line-height: 1.08;
     letter-spacing: -2px;
   }
   .hero-description {
     margin-top: 25px;
-    font-size: 11px;
-    line-height: 1.95;
+    font-size: 13px;
+    line-height: 1.7;
   }
   .hero-content .text-link {
     margin-top: 26px;
@@ -1201,7 +1149,8 @@ img {
     margin-bottom: 24px;
   }
   .bespoke-message > p {
-    font-size: 11px;
+    font-size: 13px;
+    line-height: 1.75;
   }
 }
 .detail-image {
@@ -1433,8 +1382,7 @@ img {
     max-width: 100%;
   }
   .hero-description {
-    max-width: min(33ch, 100%);
-    font-size: 12px;
+    max-width: min(50ch, 100%);
   }
   .hero-actions .text-link {
     min-width: min(210px, 100%);
