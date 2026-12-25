@@ -1,52 +1,62 @@
-const HTTP_NOT_FOUND = 404;
-const HTTP_UNAUTHORIZED = 401;
-const HTTP_OK = 200;
-
 import { expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { startBinary } from '@repo/build-tools/binary-check';
-import { SQL } from 'bun';
+import { heroPhoto, photoUrl } from '../shared/photos';
+import { createFixtures, sampleJpeg } from './fixtures';
 
-test('standalone binary embeds frontend and migrations and preserves state on restart', async () => {
-  const folder = await mkdtemp(join(tmpdir(), 'binary-test-'));
+test('standalone binary embeds both languages and reopens its external photo library', async () => {
+  const folder = await mkdtemp(join(tmpdir(), 'gmgseta-'));
   try {
-    const executable = join(import.meta.dir, '../dist/app');
     const dataFolder = join(folder, 'data');
-    await using app = await startBinary({
-      executable,
+    await createFixtures(dataFolder);
+    const config = {
+      executable: join(import.meta.dir, '../dist/app'),
       cwd: folder,
-      env: { DATA_FOLDER: dataFolder, BASE_URL: 'http://localhost:3000' },
+      env: { DATA_FOLDER: dataFolder, NIBRUN_HOSTNAME: '', ADMIN_SETUP_CODE: '' },
+    };
+    await using app = await startBinary(config);
+    const health = await app.request({ path: '/api/health' });
+    expect(await health.json()).toEqual({
+      status: 'ok',
+      revision: process.env.BUILD_REVISION ?? 'local',
     });
-    expect((await app.request({ path: '/api/health' })).status).toBe(HTTP_OK);
-    expect((await app.request({ path: '/api/auth/get-session' })).status).toBe(HTTP_OK);
-    const html = await (await app.request({ path: '/' })).text();
-    expect(html).toContain('Notebook');
-    const asset = html.match(/src="([^"]+\.js)"/)?.[1];
-    expect(asset).toBeDefined();
-    const javascript = await app.request({ path: asset! });
-    expect(javascript.status).toBe(HTTP_OK);
-    expect(javascript.headers.get('content-type')).toContain('javascript');
-    expect((await app.request({ path: '/api/missing' })).status).toBe(HTTP_NOT_FOUND);
-    expect((await app.request({ path: '/missing.js' })).status).toBe(HTTP_NOT_FOUND);
-    expect((await app.request({ path: '/login' })).status).toBe(HTTP_OK);
-    expect((await app.request({ path: '/api/notes' })).status).toBe(HTTP_UNAUTHORIZED);
-    await app.stop();
-    const secret = await Bun.file(join(dataFolder, '.better-auth-secret')).text();
-    const db = new SQL({ adapter: 'sqlite', filename: join(dataFolder, 'app.db') });
-    try {
-      expect((await db`select name from __migrations`).length).toBe(2);
-    } finally {
-      await db.close();
+    const home = await (await app.request({ path: '/' })).text();
+    expect(home).toContain('Il filo della');
+    const english = await (await app.request({ path: '/?lang=en' })).text();
+    expect(english).toContain('A thread of');
+    expect(english).toContain('lang="en"');
+    for (const html of [home, english]) {
+      expect(html).not.toContain('/admin');
     }
-    await using restarted = await startBinary({
-      executable,
-      cwd: folder,
-      env: { DATA_FOLDER: dataFolder, BASE_URL: 'http://localhost:3000' },
-    });
-    expect((await restarted.request({ path: '/api/health' })).status).toBe(HTTP_OK);
-    expect(await Bun.file(join(dataFolder, '.better-auth-secret')).text()).toBe(secret);
+    const admin = await app.request({ path: '/admin' });
+    expect(admin.headers.get('cache-control')).toBe('no-store');
+    expect(await admin.text()).toContain('noindex');
+    const files = new Set(
+      [...home.matchAll(/(?:src|href)="(\/(?:assets|bundles)\/[^"]+)"/g)].map((match) => match[1]!),
+    );
+    expect(files.has(photoUrl(heroPhoto))).toBe(true);
+    expect([...files].some((path) => path.endsWith('.js'))).toBe(true);
+    for (const path of files) {
+      const response = await app.request({ path });
+      expect(response.ok, path).toBe(true);
+      expect((await response.arrayBuffer()).byteLength, path).toBeGreaterThan(0);
+      if (path.endsWith('.js')) {
+        expect(response.headers.get('content-type')).toContain('javascript');
+      }
+    }
+    const notFound = 404;
+    const forbidden = 403;
+    expect((await app.request({ path: '/api/photos' })).status).toBe(notFound);
+    expect(
+      (await app.request({ path: '/api/auth/passkey/generate-register-options' })).status,
+    ).toBe(forbidden);
+    await app.stop();
+    await rm(join(dataFolder, 'assets'), { recursive: true });
+    await using restarted = await startBinary(config);
+    const photo = await restarted.request({ path: photoUrl(heroPhoto) });
+    expect(await photo.bytes()).toEqual(new Uint8Array(sampleJpeg()));
     await restarted.stop();
   } finally {
     await rm(folder, { recursive: true, force: true });

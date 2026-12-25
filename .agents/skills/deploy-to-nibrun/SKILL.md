@@ -113,9 +113,7 @@ the most common reason a first deploy never boots.
 **If the repo already builds one, run its build.** A project that ships a binary usually wraps more
 than a compiler invocation — assets embedded, constants substituted at build time, a frontend
 compiled first — and a hand-rolled command silently skips all of it, producing something that links
-and then dies on boot. This repository uses `bun run build:linux` to produce `apps/web/dist/app` with the frontend and migrations embedded.
-Use `bun run deploy --new <name>` for the first deployment and `bun run deploy --app <exact-slug>` thereafter.
-The application defaults to `PORT` 3000, and persists its database and generated auth secret under `/app/data` on nibrun.
+and then dies on boot. This repository uses `bun run build:linux` to produce `apps/web/dist/app` with both languages, fonts, and Context Use migrations embedded. Photography is persistent data under `/app/data`. Production deployments run through the trusted GitHub workflow in `.github/workflows/deploy.yml` after checks on main. The application reads `PORT` and defaults to 3000.
 
 A Bun repo with nothing to inherit compiles one itself with `bun build --compile`, targeting
 `bun-linux-x64`. Embedding an asset directory, bytecode, build-time constants — all flags on that

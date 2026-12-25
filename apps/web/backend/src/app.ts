@@ -1,38 +1,89 @@
-import { openapi } from '@elysiajs/openapi';
-import { Elysia } from 'elysia';
-import type { Auth } from '#backend/lib/auth/better-auth.ts';
-import { elysiaErrorHandler } from '#backend/lib/errors.ts';
-import { createNotesController } from '#backend/routes/api/notes/controller.ts';
+import { type AnyElysia, Elysia, redirect } from 'elysia';
 import type { FrontendAssetsServiceContract } from '#backend/services/frontend-assets/service.ts';
-import type { NotesServiceContract } from '#backend/services/notes/service.ts';
-export function createApp(input: {
-  auth: Auth;
-  notes: NotesServiceContract;
+import type { HomepageReader } from '#backend/services/photos/homepage.ts';
+import type { PhotoServiceContract } from '#backend/services/photos/service.ts';
+import type { renderPage as render } from '#frontend/render.tsx';
+import { displays } from '../../shared/homepage';
+
+export function createApp({
+  frontend,
+  revision,
+  photos,
+  connections,
+  homepage,
+  renderPage,
+}: {
   frontend: FrontendAssetsServiceContract;
-  origin: string;
+  revision: string;
+  photos: PhotoServiceContract;
+  connections: AnyElysia;
+  homepage: HomepageReader;
+  renderPage: typeof render;
 }) {
-  const frontendRoutes = input.frontend.routes();
-  return new Elysia()
-    .onError(elysiaErrorHandler)
-    .use(openapi({ documentation: { info: { title: 'Application API', version: '1.0.0' } } }))
-    .group('/api', (app) =>
-      app
-        .get('/health', () => ({ status: 'ok' }))
-        .all('/auth/*', ({ request }) => input.auth.handler(request), {
-          parse: 'none',
-          detail: { hide: true },
-        })
-        .use(createNotesController(input)),
-    )
-    .all('/*', ({ path, request, status }) => {
-      if (request.method !== 'GET' || path === '/api' || path.startsWith('/api/')) {
+  const routes = frontend.routes();
+  const template = routes.get('/')?.clone().text();
+  const app = new Elysia()
+    .get('/api/health', ({ set }) => {
+      set.headers['cache-control'] = 'no-store';
+      return { status: 'ok', revision };
+    })
+    .get('/admin.html', () => redirect('/admin'))
+    .get('/admin', ({ status }) => {
+      const response = routes.get('/admin.html')?.clone();
+      if (!response) {
         return status('Not Found', { error: 'Not Found' });
       }
-      return (
-        frontendRoutes.get(path)?.clone() ??
-        input.frontend.fallback(path) ??
-        status('Not Found', { error: 'Not Found' })
-      );
+      response.headers.set('cache-control', 'no-store');
+      response.headers.set('content-security-policy', "frame-ancestors 'none'; base-uri 'none'");
+      response.headers.set('referrer-policy', 'no-referrer');
+      return response;
+    })
+    .get('/index.html', ({ query }) => redirect(query.lang === 'en' ? '/?lang=en' : '/'))
+    .get('/en.html', () => redirect('/?lang=en'))
+    .get('/api/homepage', ({ set }) => {
+      set.headers['cache-control'] = 'no-store';
+      return homepage.current();
+    })
+    .get('/', async ({ query, status }) => {
+      if (!template) {
+        return status('Not Found', { error: 'Not Found' });
+      }
+      const language = query.lang === 'en' ? 'en' : 'it';
+      const html = await renderPage({
+        template: await template,
+        language,
+        homepage: await homepage.current(),
+      });
+      return new Response(html, {
+        headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' },
+      });
+    })
+    .get(
+      '/bundles/*',
+      ({ path, status }) =>
+        routes.get(path)?.clone() ?? status('Not Found', { error: 'Not Found' }),
+    )
+    .get('/assets/*', async ({ path, status }) => {
+      const match = /^\/assets\/([a-z0-9-]+)\.jpg$/.exec(path);
+      if (match) {
+        const name = match[1]!;
+        const photo =
+          displays({ homepage: await homepage.current(), name }) && (await photos.read(name));
+        if (!photo) {
+          return status('Not Found', { error: 'Not Found' });
+        }
+        return new Response(photo, {
+          headers: {
+            'Content-Type': 'image/jpeg',
+            'X-Content-Type-Options': 'nosniff',
+            'Cache-Control': 'no-cache',
+          },
+        });
+      }
+      return routes.get(path)?.clone() ?? status('Not Found', { error: 'Not Found' });
     });
+  // Context Use publishes its own client contract independently of the website.
+  app.use(connections);
+  return app;
 }
 export type App = ReturnType<typeof createApp>;

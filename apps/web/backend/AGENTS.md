@@ -2,7 +2,7 @@
 
 The [root engineering principles](../../../AGENTS.md) apply here. Load only the relevant child guides:
 
-- `src/db/`: [Database](src/db/AGENTS.md) for schema, migrations, and data-change boundaries.
+- `src/db/`: [Database](src/db/AGENTS.md) for migrations and durable data.
 - `src/repositories/`: [Persistence](src/repositories/AGENTS.md) for SQL and query orchestration.
 - `src/routes/`: [Transport](src/routes/AGENTS.md) for request, response, and authorization boundaries.
 - `test/`: [Backend tests](test/AGENTS.md) for test composition and database isolation.

@@ -1,9 +1,6 @@
 # Script invariants
 
-The [root engineering principles](../AGENTS.md) apply to this directory. When changing browser
-journeys, read the [browser-testing contract](../packages/browser-testing/AGENTS.md) for
-authentication fidelity, credential isolation, and browser lifecycle ownership.
+The [root engineering principles](../AGENTS.md) apply here.
 
-- Seed application state only after real registration and through authenticated application
-  boundaries.
+- Clean up browser sessions and application processes, including after partial startup.
 - Keep isolated data disposable and prove cleanup cannot affect a developer's ordinary data.

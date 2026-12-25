@@ -11,8 +11,6 @@ const proc = Bun.spawn(
     '--no-orphans',
     '--define',
     `PUBLIC_FRONTEND_DIR_NAME="${DEV_PUBLIC_FRONTEND_DIR_NAME}"`,
-    '--define',
-    'DB_MIGRATIONS_DIR_NAME="migrations"',
     'backend/src/main.ts',
   ],
   // stdio is inherited so the child keeps the terminal (TTY) and its output stays colored

@@ -1,0 +1,105 @@
+name: Verify and deploy
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: checks:required
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/prepare
+      - name: Keep photography out of Git
+        run: |
+          if git ls-files | grep -Ei '\.(jpe?g|png|gif|webp|svg|avif|heic|tiff?)$'; then
+            echo 'Upload photos through Context Use MCP.'
+            exit 1
+          fi
+      - run: bun run check:all
+      - run: bun run test
+
+  build:
+    name: build:required
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BUILD_REVISION: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/prepare
+      - run: bun run build:linux
+      - run: bun run test:binary
+      - run: bunx playwright install --with-deps chromium
+      - name: Test the compiled site in Chromium
+        run: bun run test:browser --compiled
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: browser-evidence
+          path: artifacts/
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'push'
+        with:
+          name: nibrun-binary
+          path: apps/web/dist/app
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [checks, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: production
+      url: https://gmgseta-7fvmjn.nibrun.app
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: nibrun-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: nibrun-binary
+      - uses: nibrunhq/setup-cli@a753b7a37b34d0389298f6b1647cff63a3993724 # v1.0.1
+        with:
+          version: '2026.12.0'
+      - name: Deploy and verify the current main commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE: https://gmgseta-7fvmjn.nibrun.app
+        run: |
+          main_sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [[ "$main_sha" != "$GITHUB_SHA" ]]; then
+            echo "Skipping superseded main build."
+            exit 0
+          fi
+          chmod +x app
+          nib run ./app --github-trusted-oidc --app-id 01a1b740-e917-75fd-bffe-729f7ea6d20f
+          for _ in {1..36}; do
+            if curl -fsS --max-time 8 "$SITE/api/health" |
+              jq -e --arg sha "$GITHUB_SHA" '.status == "ok" and .revision == $sha'; then
+              curl -fsS --max-time 15 "$SITE/" | grep -F '<html lang="it">' >/dev/null
+              curl -fsS --max-time 15 "$SITE/?lang=en" | grep -F '<html lang="en">' >/dev/null
+              curl -fsS --max-time 15 "$SITE/api/homepage" |
+                jq -r '[.hero, .craft[], .bespoke[], .gallery[]] | map(select(. != null) | .photo) | unique[]' |
+                while IFS= read -r photo; do
+                  [[ "$photo" =~ ^[a-z0-9-]+$ ]] || exit 1
+                  curl -fsS --max-time 15 "$SITE/assets/$photo.jpg" -o /dev/null
+                done
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Nibrun did not serve $GITHUB_SHA before the timeout."
+          exit 1

@@ -1,71 +1,135 @@
-const HTTP_NOT_FOUND = 404;
-const HTTP_FORBIDDEN = 403;
-const HTTP_UNAUTHORIZED = 401;
-const HTTP_OK = 200;
-
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
-import { virtualPasskeyBrowser } from '@repo/browser-testing/browser';
+import { chromium, type Page } from 'playwright';
+import { heroPhoto, photoUrl } from '../apps/web/shared/photos';
+import { products as catalogue } from '../apps/web/shared/products';
 import { startIsolatedApp } from './isolated-app';
+import { testConnections } from './test-connections';
 
-const app = await startIsolatedApp();
-let browser: Awaited<ReturnType<typeof virtualPasskeyBrowser>> | undefined;
-try {
-  browser = await virtualPasskeyBrowser({ headless: true });
-  const { page } = browser;
-  page.on('pageerror', (error) => console.error(error));
-  await page.goto(app.origin);
-  await page.getByRole('button', { name: 'Create account with a passkey' }).click();
-  const field = page.getByLabel('What’s on your mind?');
-  await field.waitFor();
-  await page.getByRole('button', { name: 'Save note', exact: true }).click();
-  await page.getByRole('alert').filter({ hasText: 'Write something' }).waitFor();
-  await field.fill('My first private note');
-  await page.getByRole('button', { name: 'Save note', exact: true }).click();
-  await page.getByText('My first private note', { exact: true }).waitFor();
-  await page.reload();
-  await page.getByText('My first private note', { exact: true }).waitFor();
-  await mkdir('artifacts', { recursive: true });
-  await page.screenshot({ path: 'artifacts/notebook-desktop.png', fullPage: true });
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.screenshot({ path: 'artifacts/notebook-mobile.png', fullPage: true });
-  const before = await page.request.get(`${app.origin}/api/notes`);
-  const notes = (await before.json()) as { id: string }[];
-  assert.equal(notes.length, 1);
-  const noteId = notes[0]!.id;
-  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
-  await page.getByRole('button', { name: 'Sign in with a passkey' }).waitFor();
-  assert.equal((await page.request.get(`${app.origin}/api/notes`)).status(), HTTP_UNAUTHORIZED);
-  await page.getByRole('button', { name: 'Sign in with a passkey' }).click();
-  await page.getByText('My first private note', { exact: true }).waitFor();
-  // A separate authenticator and cookie jar establish a genuinely different account.
-  const second = await virtualPasskeyBrowser({ headless: true });
-  try {
-    await second.page.goto(app.origin);
-    await second.page.getByRole('button', { name: 'Create account with a passkey' }).click();
-    await second.page.getByText('A fresh page. Write your first note above.').waitFor();
-    const denied = await second.page.request.delete(`${app.origin}/api/notes/${noteId}`, {
-      headers: { origin: app.origin },
-    });
-    assert.equal(denied.status(), HTTP_NOT_FOUND);
-    assert.equal((await page.request.get(`${app.origin}/api/notes`)).status(), HTTP_OK);
-  } finally {
-    await second.close();
-  }
-  const csrf = await page.request.post(`${app.origin}/api/notes`, {
-    headers: { origin: 'https://untrusted.invalid' },
-    data: { body: 'Injected' },
-  });
-  assert.equal(csrf.status(), HTTP_FORBIDDEN);
-  await page.getByRole('button', { name: 'Delete note: My first private note' }).click();
-  await page.getByText('A fresh page. Write your first note above.').waitFor();
-  console.log(
-    'Browser journey passed: registration, validation, persistence, sign-out, sign-in, owner isolation, CSRF, deletion.',
+async function checkPublicPage(page: Page) {
+  assert.equal(
+    await page.locator('a[href*="/admin"], form[action*="/admin"], [formaction*="/admin"]').count(),
+    0,
   );
-} catch (error) {
-  console.error(await browser?.page.locator('body').innerText());
-  throw error;
+  assert.equal(await page.getByRole('button', { name: /admin|dashboard|mcp/i }).count(), 0);
+  const adminRequests = await page.evaluate(() =>
+    performance
+      .getEntriesByType('resource')
+      .map((entry) => new URL(entry.name).pathname)
+      .filter((path) =>
+        /^\/(?:admin|bundles\/admin-|src\/admin\.|api\/(?:auth|mcp|owner-registration)|mcp)/.test(
+          path,
+        ),
+      ),
+  );
+  assert.deepEqual(adminRequests, []);
+}
+
+const browser = await chromium.launch();
+const desktop = { width: 1440, height: 900 };
+const mobile = { width: 390, height: 844 };
+
+const errors: string[] = [];
+const app = await startIsolatedApp({ compiled: Bun.argv.includes('--compiled') }).catch(
+  async (error) => {
+    await browser.close();
+    throw error;
+  },
+);
+try {
+  const page = await browser.newPage({ viewport: desktop, reducedMotion: 'reduce' });
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') {
+      errors.push(message.text());
+    }
+  });
+  await mkdir('artifacts', { recursive: true });
+  await page.goto(app.origin);
+  await page.waitForURL(/lang=it/);
+  await page.getByRole('heading', { name: 'Il filo della bellezza.' }).waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  await checkPublicPage(page);
+  await page.screenshot({ path: 'artifacts/desktop.png' });
+  await page.getByRole('button', { name: 'EN', exact: true }).click();
+  await page.waitForURL(/lang=en/);
+  await page.reload();
+  await page.getByRole('heading', { name: 'A thread of beauty.' }).waitFor();
+  await checkPublicPage(page);
+  assert.equal(
+    await page.getByRole('link', { name: 'Create with us' }).getAttribute('href'),
+    '#su-misura',
+  );
+  assert.equal(
+    await page.getByRole('link', { name: 'Discover INTRECCI' }).getAttribute('href'),
+    '#creazioni',
+  );
+  const tabs = page.getByRole('tab');
+  await tabs.first().click();
+  await page.keyboard.press('ArrowRight');
+  await page.getByRole('tabpanel').getByText('The surface of silk.', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Look closer' }).click();
+  await page.getByRole('button', { name: 'Full view', pressed: true }).waitFor();
+  await tabs.last().click();
+  await page.getByRole('tabpanel').getByText('Two sides, two colourways.').waitFor();
+  await page.getByRole('heading', { name: 'The print archive' }).waitFor();
+  await page.getByRole('button', { name: /The finished scarf/ }).click();
+  await page.getByRole('img', { name: 'The finished scarf' }).waitFor();
+  await page
+    .getByRole('region', { name: 'The boutique' })
+    .getByRole('link', { name: 'Get directions' })
+    .waitFor();
+  const products = page.getByRole('button', { name: /^Explore / });
+  assert.deepEqual(
+    await products
+      .locator('img')
+      .evaluateAll((images) => images.map((image) => image.getAttribute('src'))),
+    catalogue.map((product) => photoUrl(product.photo)),
+  );
+  for (const product of await products.all()) {
+    const title = await product.getByRole('heading').innerText();
+    await product.click();
+    const dialog = page.getByRole('dialog', { name: title });
+    await dialog.waitFor();
+    assert.match(
+      (await dialog.getByRole('link').getAttribute('href')) ?? '',
+      /^https:\/\/www\.gmgseta\.com\/prodotto\//,
+    );
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'hidden' });
+  }
+  await page.evaluate(() =>
+    Promise.all(
+      Array.from(document.images, (img) => {
+        img.loading = 'eager';
+        return img.decode();
+      }),
+    ),
+  );
+  await page.setViewportSize(mobile);
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  await checkPublicPage(page);
+  await page.goto(app.origin);
+  await page.waitForURL(/lang=it/);
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: 'artifacts/mobile.png' });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.getByRole('button', { name: 'Apri menu' }).click();
+  await checkPublicPage(page);
+  await page.getByRole('link', { name: 'Su misura ↗' }).click();
+  await page.waitForURL(/#su-misura$/);
+  assert.equal(
+    await page.getByRole('link', { name: /Parliamo del vostro progetto/ }).getAttribute('href'),
+    'mailto:stylist@gmgseta.com',
+  );
+  await page.setViewportSize(desktop);
+  await testConnections({ page, origin: app.origin, setupCode: app.setupCode });
+  await page.goto(app.origin);
+  await page.locator(`img[src="${photoUrl(heroPhoto)}"]`).waitFor();
+  assert.equal(await page.locator('img[src*="unused-shot"]').count(), 0);
+  await checkPublicPage(page);
+  assert.deepEqual(errors, []);
 } finally {
-  await browser?.close();
+  await browser.close();
   await app.stop();
 }

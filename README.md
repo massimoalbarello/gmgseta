@@ -1,158 +1,82 @@
-# Bun full-stack template
+# GMG Seta
 
-A working full-stack application and an engineering workflow for building the next one.
-Use GitHub’s **Use this template → Create a new repository**, then clone your new repository.
-Requires Bun 1.4.0 and Node 24 (for architecture and frontend lint tools).
+[Website](https://gmgseta-7fvmjn.nibrun.app) · [English](https://gmgseta-7fvmjn.nibrun.app/?lang=en) · [Deployments](https://github.com/massimoalbarello/gmgseta/actions/workflows/deploy.yml)
+
+Built on the [Bun full-stack template](https://github.com/massimoalbarello/bun-full-stack-template). The custom React site uses TanStack Router and renders the selected language on the server for each visit. Elysia serves images from Context Use on the persistent volume. No face model, sync workers or visitor tracking run.
+
+## Run locally
+
+Use Bun 1.4.0 and Node 24. From the repository root, run `bun install --frozen-lockfile`, then `bun run dev` and open [localhost:5173](http://localhost:5173). To preview the layout with disposable sample images on separate ports, run `bun run dev:isolated`.
+
+## Edit the homepage with Context Use
+
+The first MCP client approval prepares four collections with the original photographs. The custom TanStack interface uses the same four collections for Pages and Assets. Each membership has its own properties. Changes appear on the next page load.
+
+| Collection | Default photo role | Additional photo role |
+| --- | --- | --- |
+| `homepage-hero` | `cover` selects the first eligible photo | |
+| `homepage-craft` | `detail` creates a craftsmanship tab | `studio` shows the team, archive or workshop in the atelier |
+| `homepage-bespoke` | `project` shows a step of a custom project | |
+| `homepage-gallery` | `scarf` adds a design or another view of it | `boutique` shows the shop with directions |
+
+### Editorial Pages
+
+Create a separate Page for each translation. Write a short H1 and one paragraph of up to 280 characters. Use `update_resource_collections` to place the Page in its collection with `role` set to `intro` and `language` set to `it` or `en`. The site selects the first eligible Page for each section and language by order. The public response exposes the title and plain text excerpt. It omits raw Markdown, links, later paragraphs, private identifiers and revision history. Keep private notes in separate Pages.
+
+To edit, read the current Page and use its revision number with `update_knowledge_page`. For Page writes, obtain `guide_version` from `read_hypermedia_curation_guide`. Changes to a placed Page are public. Removing it reveals the next matching Page or the built-in copy. Navigation, contact details, shop links and interface labels stay in Git.
+
+### Photography
+
+Upload privately first. Ask the client to publish with `update_resource_collections`, supplying `title-it`, `text-it`, `title-en` and `text-en` on the membership. All four must contain text. Set `role` for placements such as `studio` or `boutique`. An asset can belong to several collections with different captions. The site uses each asset once in the table order above. Removing the first placement can reveal the next.
+
+- `order` sorts numerically, lowest first. Leave gaps like `10`, `20`, `30` to insert a member at `15`. Blank or invalid values follow numbered members. Ties show the newest first.
+- `group-id` groups photos within a collection. In the gallery, give the front, back and hem the same ID. The first photo supplies the cover, card position and card copy. In bespoke, give the drawing, print, finished scarf and packaging one ID such as `wedding-flora` to show a single project in order. Leave the ID blank for standalone pictures.
+
+Ask your client to “Add this detail to Burgundy Blossom in homepage-gallery. Use group-id collection-blossom, order 11, title-it Orlo, text-it Un bordo cucito a mano, title-en Hem and text-en A hand-sewn edge.” The original has order 10 and stays on the cover.
+
+Set a membership to `null` to remove it. Remove a photo from every website collection before archiving it. Reconnecting preserves edits and empty collections.
+
+## Connect an MCP client
+
+1. On a new installation, set `ADMIN_SETUP_CODE` to a random secret of at least 32 characters in the [Nibrun app settings](https://app.nibrun.com/apps/01a1b740-e917-75fd-bffe-729f7ea6d20f) or the ignored `apps/web/.env` locally. Without it, the public site works and the first passkey cannot be registered.
+2. Visit [the admin page](https://gmgseta-7fvmjn.nibrun.app/admin) or [localhost](http://localhost:5173/admin). Enter the setup code and create a passkey. Remove the setting after enrollment. Context Use has one owner for this library. Keep the passkey recoverable. The code cannot sign in or reset an existing owner.
+3. Copy the server URL from **MCP connections**. Add it as a remote OAuth server in your client. The production URL is `https://gmgseta-7fvmjn.nibrun.app/mcp`. Use a client supporting the MCP 2026-07-28 protocol and HTTP file transfers.
+4. Sign in with the passkey, verify the client and return address, give the connection a unique name and approve. Each client can be revoked independently from `/admin`.
+
+## Add a photo
+
+Ask the connected client to upload the file with a descriptive name. Context Use's `create_asset_upload` returns the single-use upload request. The client sends the raw bytes with the supplied headers and returns the asset's `readableId`. There is no separate site upload key. Keep transfer headers private.
+
+Use a JPEG, PNG or WebP up to 10 MiB and 20 megapixels. The server converts it to JPEG. Use `list_collections` and `query_collection` to find existing group IDs and positions before publishing.
+
+The site imports original JPEGs from `/app/data/assets/` on Nibrun. The seven additional editorial originals come from the existing GMG Seta website on first use if absent from the volume. The importer verifies their sizes and SHA-256 digests before storing them in Context Use. Approving a client also imports any remaining referenced originals into the owner's library. For local preview, place originals in the ignored `apps/web/data/assets/` directory. Back up the entire `data` directory together, including the SQLite database, object store and private authentication secret in `gmg-photos/`.
+
+## Edit the site
+
+| Change | Source |
+| --- | --- |
+| Interface labels, fallback copy and initial craft descriptions | [content.ts](apps/web/shared/content.ts) |
+| Original scarf IDs, initial stories, sizes and shop links | [products.ts](apps/web/shared/products.ts) |
+| Original photo IDs and public URLs | [photos.ts](apps/web/shared/photos.ts) |
+| Landing page, navigation and contacts | [site.tsx](apps/web/frontend/src/site.tsx) |
+| Atelier, bespoke projects and boutique | [editorial.tsx](apps/web/frontend/src/editorial.tsx) |
+| Craft details and gallery | [craft.tsx](apps/web/frontend/src/craft.tsx) and [collection.tsx](apps/web/frontend/src/collection.tsx) |
+| Routes | [routes](apps/web/frontend/src/routes) |
+| Styling | [styles.css](apps/web/frontend/src/styles.css) |
+
+Git and CI exclude image files.
+
+The [asset adapter](apps/web/backend/src/repositories/photos/repository.ts) and [MCP routes](apps/web/backend/src/routes/mcp/controller.ts) use the pinned internal modules shipped by `@context-use/context-use`. Check the import mapping, storage, migrations and OAuth browser tests on upgrades. Only Page, Asset and collection tools are registered. No public Context Use site, face model or sync workers are mounted.
+
+## Check and deploy
 
 ```sh
-bun install --frozen-lockfile
-bunx playwright install chromium
-bun run dev
-```
-
-Open http://localhost:5173 and create an account with a passkey. Each account has private notes.
-Passkeys require localhost or HTTPS. Registration is open; decide your product’s onboarding policy
-before exposing a deployment. Accounts have no password or email recovery flow.
-
-## Opinionated stack
-
-These are the defaults for applications built from this template. Extend the existing owner of a
-responsibility before introducing another framework; discuss a replacement when a concrete product
-requirement cannot fit the established approach. Package manifests and `bun.lock` own the versions.
-
-### Runtime and backend
-
-| Framework or tool | What we use it for |
-| --- | --- |
-| [Bun](https://bun.com/) | Application runtime, workspace package management, scripts, tests, SQL access, and compilation into one executable. |
-| [TypeScript](https://www.typescriptlang.org/) | Strict static typing across the backend, frontend, shared packages, and scripts. |
-| [Node.js](https://nodejs.org/) | Runs the frontend ESLint and backend dependency checks during development and CI. |
-| [Elysia](https://elysiajs.com/) | HTTP routing, request and response schemas, boundary validation, and application composition. |
-| [Eden](https://elysiajs.com/eden/overview) | Gives frontend API calls types derived directly from the Elysia application. |
-| [Elysia OpenAPI](https://elysiajs.com/plugins/openapi) | Generates the API specification and interactive documentation from route schemas. |
-| [Better Auth](https://www.better-auth.com/) and its [passkey plugin](https://www.better-auth.com/docs/plugins/passkey) | Account registration, WebAuthn passkey sign-in, and cookie sessions. |
-| [SQLite](https://sqlite.org/) through [Bun SQL](https://bun.com/docs/runtime/sql) | Stores application and authentication data in a local persistent database, with SQL migrations. |
-| [bun-sqlgen](https://github.com/ilbertt/bun-sqlgen) | Generates repository query result types from SQL and migrations; CI detects generated-type drift. |
-| [better-auth-bun-sql](https://github.com/ilbertt/better-auth-bun-sql) | Connects Better Auth to the application's Bun SQL database. |
-
-### Frontend and design system
-
-| Framework or library | What we use it for |
-| --- | --- |
-| [React](https://react.dev/) and React DOM | Render the interface and manage transient component state. |
-| [Vite](https://vite.dev/) | Serves the frontend in development, proxies backend requests, and builds production assets. |
-| [TanStack Router](https://tanstack.com/router) | Owns file-based routes, navigation, guards, loaders, and typed URL state. |
-| [TanStack Query](https://tanstack.com/query) | Owns server data, query keys, caching, mutations, and invalidation. |
-| [TanStack Form](https://tanstack.com/form) | Owns form values, field validation, submission, and pending state. |
-| [Tailwind CSS](https://tailwindcss.com/) | Styles layouts and components with utilities backed by shared semantic theme tokens. |
-| [Base UI](https://base-ui.com/) | Provides accessible interaction primitives, including buttons and inputs. |
-| [shadcn/ui](https://ui.shadcn.com/) | Supplies the source-owned component conventions used by our shared Base UI primitives. |
-| [Class Variance Authority](https://cva.style/) | Defines typed component variants, such as button size and appearance. |
-| [clsx](https://github.com/lukeed/clsx) and [tailwind-merge](https://github.com/dcastil/tailwind-merge) | Compose conditional classes and resolve conflicting Tailwind utilities in the shared `cn` helper. |
-| [Fontsource](https://fontsource.org/) | Bundles DM Sans and Geist Mono locally with the frontend. |
-| [tweakcn](https://tweakcn.com/) | Provides the Minimal Neutral theme whose tokens are checked into `packages/ui`. |
-
-[Zod](https://zod.dev/) is also included as an available schema-validation library, but the starter
-does not currently import it. Backend request validation uses Elysia schemas; add client schemas
-only for a concrete form or URL boundary, following the [frontend guide](apps/web/frontend/AGENTS.md).
-
-### Testing, guardrails, and delivery
-
-| Tool | What we use it for |
-| --- | --- |
-| [Bun test](https://bun.com/docs/test) | Runs backend integration tests, frontend component tests, deployment tests, and compiled-binary checks. |
-| [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/) and [user-event](https://testing-library.com/docs/user-event/intro/) | Test accessible component behavior through roles, labels, and realistic user interactions. |
-| [Happy DOM](https://github.com/capricorn86/happy-dom) | Supplies the DOM environment for component tests running in Bun. |
-| [Playwright](https://playwright.dev/) | Exercises real browser journeys and passkey ceremonies with disposable virtual authenticators. |
-| [Biome](https://biomejs.dev/) | Formats code and enforces general code-quality rules across the repository. |
-| [ESLint](https://eslint.org/), [TanStack Query rules](https://tanstack.com/query/latest/docs/eslint/eslint-plugin-query), and [shadcn lint](https://github.com/shadcn-ui/lint) | Enforce frontend query correctness and shared design-system conventions. |
-| [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) | Enforces backend layer boundaries and permitted dependency directions. |
-| [commitlint](https://commitlint.js.org/) and [Conventional Commits](https://www.conventionalcommits.org/) | Validate the commit and PR-title convention used by the delivery workflow. |
-| [Turborepo](https://turborepo.dev/) | Coordinates workspace tasks, dependency ordering, and caching. |
-| [GitHub Actions](https://docs.github.com/en/actions) | Runs CI checks, builds and verifies the Linux binary, and uploads build and browser artifacts. |
-| [nibrun](https://nibrun.com/) | Hosts the compiled application binary with HTTPS and persistent storage through the `nib` deployment CLI. |
-
-## Structure
-
-- `apps/web/backend`: Elysia, Eden types, Better Auth passkeys, Bun SQL/SQLite, generated SQL types.
-  Models own domain rules, repositories own persistence, services own workflows, routes own transport.
-- `apps/web/frontend`: React, Vite, TanStack Router/Query/Form, Tailwind, Base UI/shadcn primitives.
-- `packages/ui`: shared primitives and semantic theme; `packages/typescript-config`: strict TypeScript.
-- `packages/build-tools`: binary verification and explicit nibrun deployment targeting.
-- `packages/browser-testing`: ephemeral virtual authenticators for real WebAuthn browser tests.
-- `AGENTS.md` and scoped guides: engineering judgment, ownership, trust, tests, and UI contracts.
-- `.agents/skills`: feature delivery, pull request creation, and nibrun deployment workflows.
-
-The notes example demonstrates the complete vertical slice. Replace it with your product’s domain;
-retain the ownership, validation, query, authentication, and accessibility boundaries.
-
-## Development and verification
-
-```sh
-bun run dev:isolated:seeded  # disposable database, real passkey signup, seeded through the UI
-bun run fix:codestyle
 bun run check:all
 bun run test
-bun run test:browser
-bun run build              # executable for this machine
+bun run build
 bun run test:binary
+bunx playwright install chromium
+bun run test:browser --compiled
 ```
 
-`dev:isolated` opens an unseeded browser. Both isolated modes use separate ports and temporary data,
-and remove only their own data on shutdown. Browser checks cover registration, sign-in, session
-changes, notes, and cross-account access. Screenshots go to ignored `artifacts/`.
-
-After editing schema or repository SQL, run `bun --filter @repo/web generate:queries` and commit the
-updated generated file. CI checks generation drift, types, formatting, frontend conventions,
-backend dependency boundaries, tests, compiled Linux behavior, and the real browser journey.
-
-## Deploy to nibrun
-
-[![Deploy your own](.github/assets/deploy-your-own.svg)](https://app.nibrun.com/deploy?name=bun-full-stack-template&binary=https%3A%2F%2Fgithub.com%2Fmassimoalbarello%2Fbun-full-stack-template%2Freleases%2Fdownload%2Fnibrun-latest%2Fapp&port=3000&minimal)
-
-This example button creates a deployment from the `app` binary in the rolling `nibrun-latest`
-GitHub prerelease. After a push to `main`, the build workflow publishes it once the Linux binary
-and browser checks pass. Pull requests only build and test; publishing uses GitHub's built-in
-token and needs no nibrun credentials. The release notes and tag identify the source commit.
-
-When creating a repository from this template, change the button's `name` and URL-encoded
-`binary` URL to your app name and repository, keeping `/releases/download/nibrun-latest/app`.
-You can then move the button to the top of your README.
-Wait for the first successful `main` build to publish the asset before using the button.
-The binary URL must be publicly accessible; private repositories can use the CLI instead.
-
-For CLI deployments, install `nib` using https://nibrun.com/install.sh and run `nib login` yourself. Then:
-
-```sh
-bun run deploy --new my-app
-bun run deploy --app exact-existing-slug
-```
-
-The deploy command builds for Linux x64 and embeds the frontend and SQL migrations into
-`apps/web/dist/app`. `bun run build:linux` produces the same binary without deploying it.
-CI uploads the verified executable as `nibrun-binary`; no deployment credentials are required in CI.
-
-The server honors `PORT`, listens on `0.0.0.0`, derives HTTPS origin from `NIBRUN_HOSTNAME`, and stores
-SQLite and its generated private auth secret inside `/app/data`. Optional `BASE_URL` supports a
-custom domain; keep the original nibrun hostname stable for existing passkeys. `DATA_FOLDER` and
-`BETTER_AUTH_SECRET` can be overridden. Local defaults need no `.env` file; see `apps/web/.env.example`.
-
-nibrun is a single VM with local persistent storage. Redeployments briefly interrupt service. Export
-and verify backups before changes to persistent data; exporting is not an automatic backup schedule.
-Follow [the deployment skill](.agents/skills/deploy-to-nibrun/SKILL.md) and [compatibility policy](COMPATIBILITY.md).
-
-## Evolving the template
-
-Use [ship-change](.agents/skills/ship-change/SKILL.md) for feature work and
-[open-pull-request](.agents/skills/open-pull-request/SKILL.md) for reviewed Conventional Commit PRs.
-The bootstrap application is deliberately generic; do not add a product’s integrations to the template
-unless they represent a demonstrated reusable need. Preserve new lessons as executable checks where
-possible and scoped guidance only when judgment is required.
-
-Template generation copies a snapshot. Updates here do not automatically update repositories already
-created from it. Adopt later improvements through focused PRs in each consuming repository, reviewing
-its deployed data and local decisions. Do not overwrite a consumer’s engineering guides blindly.
-
-Configure GitHub rulesets to require `checks:required`, `build:required`, `browser:required`, and
-`check-pr-title:required` before merging, when supported by the repository’s account plan. Rulesets,
-secrets, and environments are GitHub settings and are not copied by Use this template.
+Open a pull request against `main`. CI generates temporary test photos and verifies the Linux executable with Chromium, including passkey enrollment, OAuth approval and denial, private upload, bilingual publishing, ordering, grouping, removal and client revocation. The production environment allows only `main`. Successful pushes deploy the checked binary via GitHub OIDC and verify the live revision, both languages and every photo currently displayed.

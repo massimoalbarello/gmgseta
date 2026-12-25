@@ -14,7 +14,6 @@
       "!**/bun.lock",
       "!**/*.lock",
       "!**/*.svg",
-      "!apps/web/backend/src/queries.gen.ts",
       "!apps/web/frontend/src/routeTree.gen.ts"
     ]
   },
@@ -100,16 +99,6 @@
         "rules": {
           "style": {
             "useFilenamingConvention": "error"
-          }
-        }
-      }
-    },
-    {
-      "includes": ["apps/web/frontend/src/routes/**/*.$*.tsx"],
-      "linter": {
-        "rules": {
-          "style": {
-            "useFilenamingConvention": "off"
           }
         }
       }

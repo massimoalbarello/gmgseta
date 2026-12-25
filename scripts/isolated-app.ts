@@ -1,6 +1,7 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { createFixtures } from '../apps/web/test/fixtures';
 
 const START_TIMEOUT_MS = 60_000;
 const PROBE_TIMEOUT_MS = 1_000;
@@ -12,25 +13,30 @@ function availablePort() {
   server.stop(true);
   return port;
 }
-export async function startIsolatedApp() {
+export async function startIsolatedApp({ compiled = false } = {}) {
   const port = availablePort();
   let frontendPort = availablePort();
   while (port === frontendPort) {
     frontendPort = availablePort();
   }
-  const origin = `http://localhost:${frontendPort}`;
-  const dataFolder = await mkdtemp(join(tmpdir(), 'bun-app-isolated-'));
-  const child = Bun.spawn(['bun', 'run', '--no-orphans', 'dev'], {
+  const origin = compiled ? `http://localhost:${port}` : `http://localhost:${frontendPort}`;
+  const folder = await mkdtemp(join(tmpdir(), 'gmg-isolated-'));
+  await createFixtures(folder);
+  const setupCode = crypto.randomUUID();
+  const command = compiled
+    ? [join(import.meta.dir, '../apps/web/dist/app')]
+    : ['bun', 'run', '--no-orphans', 'dev'];
+  const child = Bun.spawn(command, {
     cwd: join(import.meta.dir, '..'),
     stdout: 'inherit',
     stderr: 'inherit',
     env: {
       ...process.env,
+      DATA_FOLDER: folder,
+      ADMIN_SETUP_CODE: setupCode,
+      NIBRUN_HOSTNAME: '',
       PORT: String(port),
       FRONTEND_PORT: String(frontendPort),
-      BASE_URL: origin,
-      DATA_FOLDER: dataFolder,
-      BETTER_AUTH_SECRET: crypto.randomUUID(),
     },
   });
   let stopped = false;
@@ -48,7 +54,7 @@ export async function startIsolatedApp() {
         clearTimeout(timer);
       }
     }
-    await rm(dataFolder, { recursive: true, force: true });
+    await rm(folder, { recursive: true, force: true });
   };
   try {
     const deadline = Date.now() + START_TIMEOUT_MS;
@@ -62,7 +68,7 @@ export async function startIsolatedApp() {
         .then((response) => response.ok)
         .catch(() => false);
       if (ready) {
-        return { origin, dataFolder, child, stop };
+        return { origin, child, stop, setupCode };
       }
       await Bun.sleep(PROBE_INTERVAL_MS);
     }

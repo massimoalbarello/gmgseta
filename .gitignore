@@ -45,3 +45,12 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 .env.*
 !.env.example
 artifacts/
+
+# Website photography belongs to the Context Use store.
+*.[jJ][pP][gG]
+*.[jJ][pP][eE][gG]
+*.[pP][nN][gG]
+*.[wW][eE][bB][pP]
+*.[gG][iI][fF]
+*.[aA][vV][iI][fF]
+*.[sS][vV][gG]
