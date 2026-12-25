@@ -32,6 +32,17 @@ async function registerOwner({ page, origin, setupCode }: Check) {
   });
   assert.equal(setup.status(), forbidden);
   assert.equal((await page.request.get(`${origin}/api/mcp/clients`)).status(), unauthorized);
+  for (const resource of [
+    'pages?limit=1&offset=0&status=active',
+    'assets?limit=1&offset=0&status=active',
+    'collections?limit=1&offset=0',
+    'assets/unused-shot/thumbnail',
+  ]) {
+    assert.equal(
+      (await page.request.get(`${origin}/api/admin/${resource}`)).status(),
+      unauthorized,
+    );
+  }
   await page.goto(`${origin}/admin`);
   await page.getByLabel('Setup code').fill('too-short');
   await page.getByRole('button', { name: 'Create passkey' }).click();
@@ -42,6 +53,8 @@ async function registerOwner({ page, origin, setupCode }: Check) {
   await page.getByLabel('Setup code').fill(setupCode);
   await page.getByRole('alert').waitFor({ state: 'hidden' });
   await page.getByRole('button', { name: 'Create passkey' }).click();
+  await page.getByText('No pages.').waitFor();
+  await page.getByRole('link', { name: 'Connections' }).click();
   await page.getByText('No clients connected yet.').waitFor();
   await page.getByRole('button', { name: 'Sign out' }).click();
   await page.getByRole('button', { name: 'Sign in with passkey' }).waitFor();
@@ -452,6 +465,78 @@ async function checkPages({
   assert.ok(!(await current()).includes('Archivio tessile'));
 }
 
+async function checkLibrary({
+  page,
+  origin,
+  tool,
+}: {
+  page: Page;
+  origin: string;
+  tool: Awaited<ReturnType<typeof uploadPhoto>>['tool'];
+}) {
+  const link = (name: string) => page.getByRole('link', { name, exact: true });
+  for (const path of ['pages?status=active&limit=1&offset=1', 'collections?limit=1&offset=1']) {
+    const response = await page.request.get(`${origin}/api/admin/${path}`);
+    assert.match(response.headers()['cache-control']!, /no-store/);
+    const { items, total, nextOffset } = await response.json();
+    assert.equal(items.length, 1);
+    assert.equal(nextOffset, total === 2 ? null : 2);
+  }
+  await page.goto(`${origin}/admin`);
+  await page.getByRole('heading', { name: 'Archivio tessile' }).waitFor();
+  await page.getByRole('heading', { name: 'The silk archive' }).waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: 'artifacts/pages.png' });
+  await link('Archived').click();
+  await page.getByText('No archived pages.').waitFor();
+  await link('Assets').click();
+  const assets = page.getByRole('region', { name: 'Assets' });
+  await assets.getByText('Unused shot').waitFor();
+  await assets
+    .getByRole('listitem')
+    .filter({ hasText: 'Unused shot' })
+    .locator('img')
+    .evaluate((img: HTMLImageElement) => img.decode());
+  const first = await assets.getByRole('listitem').allTextContents();
+  assert.ok(first.length < originalPhotos.length);
+  await page.screenshot({ path: 'artifacts/assets.png', fullPage: true });
+  const next = page.waitForRequest((req) => new URL(req.url()).pathname === '/api/admin/assets');
+  await link('Next').click();
+  assert.equal(new URL((await next).url()).searchParams.get('offset'), String(first.length));
+  await link('Previous').waitFor();
+  const second = await assets.getByRole('listitem').allTextContents();
+  assert.equal(new Set([...first, ...second]).size, originalPhotos.length + 1);
+  assert.equal(await link('Next').count(), 0);
+  await page.reload();
+  await link('Previous').waitFor();
+  assert.deepEqual(await assets.getByRole('listitem').allTextContents(), second);
+  await link('Previous').click();
+  await assets.getByText('Unused shot').waitFor();
+  await page.goto(`${origin}/admin?tab=assets&page=999`);
+  await link('First page').click();
+  await assets.getByText('Unused shot').waitFor();
+  await tool({
+    name: 'archive_asset',
+    args: {
+      address: 'context-use://asset/unused-shot',
+      changeMessage: 'Check archived photo browsing',
+    },
+  });
+  await link('Archived').click();
+  await assets.getByText('Unused shot').waitFor();
+  assert.equal(await assets.getByRole('listitem').count(), 1);
+  await assets.locator('img').evaluate((img: HTMLImageElement) => img.decode());
+  await link('Collections').click();
+  await page.getByRole('heading', { name: 'Homepage gallery' }).waitFor();
+  await page.screenshot({ path: 'artifacts/collections.png', fullPage: true });
+  const viewport = page.viewportSize()!;
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.screenshot({ path: 'artifacts/collections-mobile.png' });
+  await page.setViewportSize(viewport);
+  await link('Connections').click();
+}
+
 export async function testConnections(input: Check) {
   const { page, origin } = input;
   const timeout = 8000;
@@ -462,7 +547,7 @@ export async function testConnections(input: Check) {
   const { list, tool } = await uploadPhoto({ client, origin, access });
   await checkPublishing({ page, origin, tool });
   await checkPages({ page, origin, tool });
-  await page.goto(`${origin}/admin`);
+  await checkLibrary({ page, origin, tool });
   await page.getByText('Studio client').waitFor();
   await page.getByText(`${origin}/mcp`).waitFor();
   await page.evaluate(() => document.fonts.ready);

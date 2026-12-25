@@ -19,6 +19,7 @@ import type { KnowledgePagesServiceContract } from 'context-assets/services/know
 import type { McpClientAuthorizationsServiceContract } from 'context-assets/services/mcp-client-authorizations/service.ts';
 import type { OwnerRegistrationServiceContract } from 'context-assets/services/owner-registration/service.ts';
 import { Elysia } from 'elysia';
+import { adminLibrary } from '#backend/routes/admin/controller.ts';
 import { minimumSetupLength } from '../../../../shared/admin';
 
 function validSetup({ code, request }: { code: string; request: Request }) {
@@ -96,6 +97,7 @@ export function connections({
           }),
         ),
     )
+    .use(adminLibrary({ auth, assetsService, pagesService, collectionsService }))
     .use(createMcpController({ auth, clientAuthorizationsService, transport }))
     .use(createAssetTransferController({ assetsService, transferCapabilities }));
   return { routes, close: () => transport.close() };
