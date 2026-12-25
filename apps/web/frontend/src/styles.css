@@ -469,7 +469,15 @@ html:has(.cover-view[open]) {
 .project {
   grid-column: 1;
   grid-row: 1;
-  min-width: 0;
+  position: relative;
+  align-self: stretch;
+  min-height: clamp(250px, min(40vw, 48svh), 630px);
+}
+.project img {
+  position: absolute;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.85);
 }
 :is(.project, .project-story) ~ .project {
   grid-row: auto;
@@ -478,20 +486,12 @@ html:has(.cover-view[open]) {
 }
 .project-image {
   display: block;
-  aspect-ratio: 1.12;
   overflow: hidden;
   background: #ede7df;
 }
 .project-image img {
   height: 100%;
   object-fit: cover;
-}
-.project .project-image {
-  aspect-ratio: auto;
-  height: clamp(250px, min(40vw, 43svh), 630px);
-}
-.project .project-image img {
-  filter: saturate(0.85);
 }
 .project-image[data-photo="flora-acquerello"] img {
   transform: scale(1.23);
@@ -505,26 +505,12 @@ html:has(.cover-view[open]) {
   transform: scale(1.13);
   transform-origin: 65% 70%;
 }
-.project .project-caption {
-  display: flex;
-  align-items: baseline;
-  gap: 16px;
-  margin-top: 14px;
-}
-.project .project-caption h3 {
-  flex: 0 0 auto;
-  max-width: 48%;
-}
-.project .project-caption h3 + p {
-  margin: 0;
-}
+
 .project-caption h3 {
   font-size: clamp(22px, 1.8vw, 32px);
   letter-spacing: -0.03em;
 }
-.project-caption h3 + p,
-.studio figcaption p {
-  margin-top: 10px;
+.project-caption h3 + p {
   max-width: 45ch;
   font-size: clamp(12px, 0.94vw, 15px);
   color: var(--muted);
@@ -554,9 +540,6 @@ html:has(.cover-view[open]) {
   max-width: 45%;
   font-style: italic;
 }
-.project-story h3 + p {
-  margin-top: 0;
-}
 .project-steps {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -568,7 +551,6 @@ html:has(.cover-view[open]) {
   min-width: 0;
 }
 .project-steps .project-image {
-  aspect-ratio: auto;
   height: clamp(92px, min(9vw, 14svh), 175px);
 }
 .project-steps button > span + span {
@@ -630,9 +612,9 @@ html:has(.cover-view[open]) {
 .studio figcaption {
   display: grid;
   grid-template-columns: 1fr auto;
-  align-items: start;
-  gap: 20px;
-  margin-top: 22px;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
 }
 .studio figcaption > div:last-child {
   grid-area: 1 / 1;
@@ -766,6 +748,7 @@ html:has(.cover-view[open]) {
   margin-top: 10px;
 }
 .image-tools button {
+  margin-left: auto;
   flex-shrink: 0;
   min-height: 44px;
   font-size: 12px;
@@ -891,11 +874,6 @@ html:has(.cover-view[open]) {
   font-size: 11px;
   color: var(--muted);
   margin-top: 8px;
-}
-.product .product-story {
-  font: italic 18px / 1.5 var(--serif);
-  color: var(--accent);
-  margin-top: 10px;
 }
 .dialog-copy h2 {
   font-size: 43px;
@@ -1117,31 +1095,12 @@ footer {
     font-size: 11px;
     gap: 10px;
   }
-  .project .project-caption {
-    display: block;
-  }
-  .project .project-caption h3 {
-    max-width: none;
-  }
-  .project .project-caption h3 + p {
-    margin-top: 6px;
-  }
   .bespoke,
   .atelier-story,
   .craft-layout {
     column-gap: 6%;
   }
 
-  .studio figcaption {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    margin-top: 14px;
-  }
-  .studio-controls {
-    width: 100%;
-    justify-content: space-between;
-  }
   .craft-tabs {
     --tab-gap: 16px;
     margin: 20px 0;
@@ -1307,18 +1266,14 @@ footer {
     gap: 5px;
   }
   .project {
-    display: grid;
-    grid-template-columns: 39% 1fr;
-    align-items: center;
-    gap: 5%;
     grid-row: 2;
+    min-height: clamp(90px, 13svh, 190px);
   }
-  .project .project-image {
-    height: auto;
-    aspect-ratio: 1.32;
+  .studio h3 {
+    font-size: 19px;
   }
-  .project .project-caption {
-    margin-top: 0;
+  .studio-controls {
+    gap: 4px;
   }
   .project-caption h3 {
     font-size: 19px;
@@ -1568,6 +1523,16 @@ footer:has(.footer-art) {
     address {
       font-size: 11px;
     }
+  }
+}
+
+@media (max-width: 420px) {
+  .studio figcaption {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .studio-controls {
+    justify-content: space-between;
   }
 }
 

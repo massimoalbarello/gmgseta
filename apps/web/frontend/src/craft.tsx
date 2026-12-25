@@ -15,7 +15,7 @@ function craftPicture({ picture, language }: { picture: Picture; language: Langu
     text: picture.text[language],
     tab: original ? c[original.tab] : title,
     alt: original ? c[`${original.id}Alt`] : title,
-    caption: original ? c[`${original.id}Caption`] : title,
+    caption: original ? c[`${original.id}Caption`] : undefined,
     spec: original ? c[`${original.id}Spec`] : undefined,
     size: original?.size,
   };
@@ -68,7 +68,7 @@ function DetailImage({
         />
       </div>
       <div className="image-tools">
-        <span>{detail.caption}</span>
+        {detail.caption && <span>{detail.caption}</span>}
         <button
           type="button"
           hidden={scale / baseScale <= minZoom}
