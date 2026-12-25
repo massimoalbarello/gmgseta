@@ -90,9 +90,14 @@ export function Boutique({ pictures, language }: Props) {
             <img loading="lazy" src={photoUrl(p.photo)} alt={p.title[language]} />
           </div>
           <figcaption>
-            <p className="eyebrow">{c.boutique} · INTRECCI</p>
+            <p className="eyebrow">INTRECCI</p>
             <h2>{p.title[language]}</h2>
             <p>{p.text[language]}</p>
+            <p>
+              <a className="shop-link" href="https://www.gmgseta.com/negozio/">
+                {c.onlineShop}
+              </a>
+            </p>
             <a
               className="text-link"
               href="https://goo.gl/maps/CcgByyv2oq1sbfkw7"

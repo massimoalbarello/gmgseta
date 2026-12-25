@@ -106,6 +106,8 @@ try {
   await page.getByRole('button', { name: 'Zoom out', pressed: true }).waitFor();
   await tabs.last().click();
   await page.getByRole('tabpanel').getByText('Two sides, two colourways.').waitFor();
+  await page.getByRole('heading', { name: 'Personalized Scarves' }).waitFor();
+  await page.getByText('Planning a wedding', { exact: false }).waitFor();
   await page.getByRole('heading', { name: 'The print archive' }).waitFor();
   await page.getByRole('button', { name: /The finished scarf/ }).click();
   await page.getByRole('heading', { name: 'The finished scarf' }).waitFor();
@@ -155,9 +157,20 @@ try {
   await page.getByRole('navigation').getByRole('link', { name: 'Per le aziende' }).click();
   await page.waitForURL(/#su-misura$/);
   assert.equal(
-    await page.getByRole('link', { name: /Richiedete un preventivo/ }).getAttribute('href'),
+    await page
+      .locator('#su-misura')
+      .getByRole('link', { name: 'stylist@gmgseta.com' })
+      .getAttribute('href'),
     'mailto:stylist@gmgseta.com',
   );
+  await page.getByRole('heading', { name: 'Sciarpe Personalizzate' }).waitFor();
+  for (const email of ['stylist', 'miriam', 'info']) {
+    const address = `${email}@gmgseta.com`;
+    assert.equal(
+      await page.getByRole('contentinfo').getByRole('link', { name: address }).getAttribute('href'),
+      `mailto:${address}`,
+    );
+  }
   await page.setViewportSize(desktop);
   await testConnections({ page, origin: app.origin, setupCode: app.setupCode });
   await page.goto(app.origin);
