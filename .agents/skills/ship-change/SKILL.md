@@ -32,9 +32,9 @@ judgment. Do not restate their design, trust, testing, or change-scope guidance 
 
 1. Run the applicable automated tests and checks required by the repository instructions and the
    changed packages.
-2. When a change affects application runtime behavior, start `bun run dev:isolated:seeded` and
+2. When a change affects application runtime behavior, start `bun run dev:isolated` and
    exercise the affected behavior in the browser against
-   the disposable seeded application. Successful startup alone is not validation; test the changed
+   the isolated application. Successful startup alone is not validation; test the changed
    journey and its important failure or boundary states. Stop the isolated process when validation
    is complete.
 3. For a user-visible frontend change, capture clear screenshots of the implemented result after

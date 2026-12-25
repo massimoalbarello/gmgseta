@@ -2,29 +2,15 @@
 
 The [root engineering principles](../../../AGENTS.md) apply here. Load guidance for the part being changed:
 
-- `src/queries/`: [Queries](src/queries/AGENTS.md) for API calls, keys, caching, and invalidation.
-- `src/routes/`: [Routes](src/routes/AGENTS.md) for navigation, loaders, guards, and URL state.
-- `test/`: [Frontend tests](test/AGENTS.md) for component and route verification.
+- `src/queries/`: [Queries](src/queries/AGENTS.md) for API calls, keys and cache policy.
+- `src/routes/`: [Routes](src/routes/AGENTS.md) for navigation, loaders and URL state.
+- `test/`: [Frontend tests](test/AGENTS.md) for user-visible behavior.
 - Application presentation and interaction: [UI decisions](UI-GUIDELINES.md).
-- Shared primitives or theme changes: follow the owning [UI package](../../../packages/ui/AGENTS.md).
-  Application components consume that package; they do not own a parallel primitive system.
-
-## Canonical owners
-
-Use one owner for each kind of state:
-
-- TanStack Router owns routes, navigation, path parameters, guards, and URL search state.
-- TanStack Query owns server data, caching, refresh, and mutation invalidation.
-- TanStack Form owns form values, field state, validation timing, and submission state.
-- The typed Eden client owns the frontend contract with the backend.
-- React owns transient state local to a component or small subtree.
-- Shared UI primitives own reusable interaction and accessibility behavior.
-
-Introduce a competing router, cache, form system, client-state store, primitive library, or styling
-system only when a concrete requirement cannot be handled coherently by the established owner and
-the architectural tradeoff has been discussed.
 
 ## Components and state
+
+- Keep shareable state in TanStack Router, server data in TanStack Query, and form state in
+  TanStack Form. Query modules own the typed Eden client boundary.
 
 - Presentational components do not own data fetching, mutation orchestration, navigation, or cache
   policy. Prefer composition over reusable components whose callers require mode flags.

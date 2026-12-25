@@ -13,11 +13,9 @@ the linked guide's sibling directories.
 
 | When working on | Start here |
 | --- | --- |
-| `apps/web/backend/` | [Backend](apps/web/backend/AGENTS.md): database, repositories, transport, and backend tests. |
-| `apps/web/frontend/` | [Frontend](apps/web/frontend/AGENTS.md): queries, routes, application UI, and frontend tests. |
-| `packages/ui/` | [Shared UI](packages/ui/AGENTS.md): shared theme and primitive ownership. |
-| `packages/browser-testing/` or its browser-journey callers | [Browser testing](packages/browser-testing/AGENTS.md): authentication fidelity and credential isolation. |
-| Root `scripts/` | [Scripts](scripts/AGENTS.md): disposable development state and seeding. |
+| `apps/web/backend/` | [Backend](apps/web/backend/AGENTS.md): repositories, transport, and backend tests. |
+| `apps/web/frontend/` | [Frontend](apps/web/frontend/AGENTS.md): page content, application UI, and frontend tests. |
+| Root `scripts/` | [Scripts](scripts/AGENTS.md): isolated development and testing. |
 | Persistent data, migrations, or externally visible contracts | [Compatibility policy](COMPATIBILITY.md). |
 
 Load workflow skills when performing their task, independently of file scope:

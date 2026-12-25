@@ -1,21 +1,14 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { createRouter, RouterProvider } from '@tanstack/react-router';
-import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
-import { routeTree } from './routeTree.gen';
+import { RouterProvider } from '@tanstack/react-router';
+import { createRoot, hydrateRoot } from 'react-dom/client';
+import { siteRouter } from './router';
 import './styles.css';
 
-const queryClient = new QueryClient();
-const router = createRouter({ routeTree, context: { queryClient } });
-declare module '@tanstack/react-router' {
-  interface Register {
-    router: typeof router;
-  }
+const root = document.getElementById('root')!;
+const router = siteRouter();
+await router.load();
+const site = <RouterProvider router={router} />;
+if (root.hasChildNodes()) {
+  hydrateRoot(root, site);
+} else {
+  createRoot(root).render(site);
 }
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>
-  </StrictMode>,
-);

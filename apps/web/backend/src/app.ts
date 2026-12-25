@@ -1,38 +1,53 @@
-import { openapi } from '@elysiajs/openapi';
-import { Elysia } from 'elysia';
-import type { Auth } from '#backend/lib/auth/better-auth.ts';
-import { elysiaErrorHandler } from '#backend/lib/errors.ts';
-import { createNotesController } from '#backend/routes/api/notes/controller.ts';
+import { Elysia, redirect } from 'elysia';
+import { photoController } from '#backend/routes/api/photos/controller.ts';
 import type { FrontendAssetsServiceContract } from '#backend/services/frontend-assets/service.ts';
-import type { NotesServiceContract } from '#backend/services/notes/service.ts';
-export function createApp(input: {
-  auth: Auth;
-  notes: NotesServiceContract;
+import type { PhotoServiceContract } from '#backend/services/photos/service.ts';
+import { photoPosition } from '../../shared/photos';
+
+export function createApp({
+  frontend,
+  revision,
+  photos,
+  token,
+}: {
   frontend: FrontendAssetsServiceContract;
-  origin: string;
+  revision: string;
+  photos: PhotoServiceContract;
+  token?: string;
 }) {
-  const frontendRoutes = input.frontend.routes();
+  const routes = frontend.routes();
   return new Elysia()
-    .onError(elysiaErrorHandler)
-    .use(openapi({ documentation: { info: { title: 'Application API', version: '1.0.0' } } }))
-    .group('/api', (app) =>
-      app
-        .get('/health', () => ({ status: 'ok' }))
-        .all('/auth/*', ({ request }) => input.auth.handler(request), {
-          parse: 'none',
-          detail: { hide: true },
-        })
-        .use(createNotesController(input)),
+    .get('/api/health', ({ set }) => {
+      set.headers['cache-control'] = 'no-store';
+      return { status: 'ok', revision };
+    })
+    .use(photoController({ photos, token }))
+    .get('/index.html', ({ query }) => redirect(query.lang === 'en' ? '/?lang=en' : '/'))
+    .get('/en.html', () => redirect('/?lang=en'))
+    .get('/manage.html', () => redirect('/manage'))
+    .get(
+      '/manage',
+      ({ status }) =>
+        routes.get('/manage.html')?.clone() ?? status('Not Found', { error: 'Not Found' }),
     )
-    .all('/*', ({ path, request, status }) => {
-      if (request.method !== 'GET' || path === '/api' || path.startsWith('/api/')) {
-        return status('Not Found', { error: 'Not Found' });
+    .get('/*', async ({ path, query, status }) => {
+      const match = /^\/assets\/([a-z0-9-]+)\.jpg$/.exec(path);
+      if (match) {
+        const position = photoPosition(match[1]!);
+        const photo = position && (await photos.read(position));
+        if (!photo) {
+          return status('Not Found', { error: 'Not Found' });
+        }
+        return new Response(photo, {
+          headers: {
+            'Content-Type': 'image/jpeg',
+            'X-Content-Type-Options': 'nosniff',
+            'Cache-Control': 'no-cache',
+          },
+        });
       }
-      return (
-        frontendRoutes.get(path)?.clone() ??
-        input.frontend.fallback(path) ??
-        status('Not Found', { error: 'Not Found' })
-      );
+      const file = path === '/' && query.lang === 'en' ? '/en.html' : path;
+      return routes.get(file)?.clone() ?? status('Not Found', { error: 'Not Found' });
     });
 }
 export type App = ReturnType<typeof createApp>;

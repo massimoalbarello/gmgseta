@@ -3,7 +3,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build", "build:client"],
-      "env": ["BUILD_TARGET"],
+      "env": ["BUILD_TARGET", "BUILD_REVISION"],
       "outputs": ["dist/app"]
     },
     "build:client": {
@@ -18,13 +18,7 @@
     "dev": {
       "cache": false,
       "persistent": true,
-      "env": [
-        "BETTER_AUTH_SECRET",
-        "BASE_URL",
-        "DATA_FOLDER",
-        "PORT",
-        "FRONTEND_PORT"
-      ]
+      "env": ["PORT", "FRONTEND_PORT", "DATA_FOLDER", "ASSET_MANAGER_TOKEN"]
     }
   }
 }
