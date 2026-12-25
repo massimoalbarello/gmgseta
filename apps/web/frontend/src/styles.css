@@ -1048,6 +1048,19 @@ footer {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+.social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1em;
+  color: var(--accent);
+}
+.social-links a {
+  min-height: 32px;
+  align-content: center;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 4px;
+}
 .footer-top .eyebrow {
   margin-bottom: 13px;
 }

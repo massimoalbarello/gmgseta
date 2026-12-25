@@ -18,6 +18,10 @@ const management = [
     brand: 'INTRECCI',
     email: 'stylist@gmgseta.com',
     phone: '+39 338 796 9716',
+    profiles: [
+      { name: 'Facebook', url: 'https://www.facebook.com/intreccietrame' },
+      { name: 'Instagram', url: 'https://www.instagram.com/g.m.g.seta_intrecci/' },
+    ],
   },
 ];
 
@@ -279,12 +283,26 @@ export function Site({
             <a href="tel:+39031921270">+39 031 921270</a>
             <a href="mailto:info@gmgseta.com">info@gmgseta.com</a>
           </address>
-          {management.map(({ brand, name, phone, email }) => (
+          {management.map(({ brand, name, phone, email, profiles }) => (
             <address key={brand}>
               <p className="eyebrow">{brand}</p>
               {name}
               <a href={`tel:${phone.replaceAll(' ', '')}`}>{phone}</a>
               <a href={`mailto:${email}`}>{email}</a>
+              {profiles && (
+                <div className="social-links">
+                  {profiles.map((profile) => (
+                    <a
+                      key={profile.url}
+                      href={profile.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {profile.name}
+                    </a>
+                  ))}
+                </div>
+              )}
             </address>
           ))}
           <a className="back-top" href="#top" aria-label={c.backTop}>

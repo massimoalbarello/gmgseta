@@ -7,17 +7,31 @@ import { startIsolatedApp } from './isolated-app';
 import { testConnections } from './test-connections';
 
 async function checkPublicPage(page: Page) {
+  const profiles = {
+    Facebook: 'https://www.facebook.com/intreccietrame',
+    Instagram: 'https://www.instagram.com/g.m.g.seta_intrecci/',
+  };
+  const footer = page.getByRole('contentinfo');
+  for (const [name, url] of Object.entries(profiles)) {
+    const link = footer.getByRole('link', { name, exact: true });
+    assert.ok(await link.isVisible());
+    assert.equal(await link.getAttribute('href'), url);
+  }
   const offsite = await page.locator('a[href]').evaluateAll((anchors) =>
     anchors
       .map((anchor) => new URL(anchor.getAttribute('href')!, location.href))
       .filter(
         (url) => url.origin !== location.origin && !['mailto:', 'tel:'].includes(url.protocol),
       )
-      .map((url) => url.hostname),
+      .map((url) => url.href),
   );
+  const destinations = new Set([
+    'https://goo.gl/maps/CcgByyv2oq1sbfkw7',
+    ...Object.values(profiles),
+  ]);
   assert.ok(
-    offsite.every((host) => host === 'goo.gl'),
-    'Only directions should leave the site',
+    offsite.every((url) => destinations.has(url)),
+    'Only directions and the official social profiles should leave the site',
   );
 
   assert.equal(
