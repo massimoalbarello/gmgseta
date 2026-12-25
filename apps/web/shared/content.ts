@@ -1,6 +1,6 @@
 export const copy = {
   it: {
-    navCraft: 'L’atelier',
+    navCraft: 'Chi siamo',
     navCollection: 'INTRECCI',
     navBespoke: 'Per le aziende',
     navBoutique: 'Boutique',
@@ -88,7 +88,7 @@ export const copy = {
     },
   },
   en: {
-    navCraft: 'Atelier',
+    navCraft: 'About us',
     navCollection: 'INTRECCI',
     navBespoke: 'For brands',
     navBoutique: 'Boutique',
