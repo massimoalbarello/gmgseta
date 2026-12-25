@@ -346,7 +346,7 @@ async function checkPublishing({
   await project.waitFor();
   assert.equal(await page.locator('img[src*="unused-shot"]').count(), 1);
   await project.getByRole('button', { name: /Finished gift/ }).click();
-  await project.getByRole('img', { name: 'Finished gift' }).waitFor();
+  await project.getByRole('heading', { name: 'Finished gift' }).waitFor();
   assert.equal(await page.locator('img[src*="collection-blossom"]').count(), 1);
   await placeDetail(null);
   await update({

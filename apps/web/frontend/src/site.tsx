@@ -25,6 +25,17 @@ function Header({
       <a className="brand" href="#top" aria-label="GMG Seta home">
         GMG SETA<span>COMO · ITALIA</span>
       </a>
+      <nav className="section-links" aria-label={c.mainNav}>
+        <div>
+          <a href="#su-misura">{c.navBespoke}</a>
+          <a href="#dettagli">{c.navCraft}</a>
+          {hasCollection && <a href="#creazioni">{c.navCollection}</a>}
+        </div>
+        <div>
+          {hasBoutique && <a href="#boutique">{c.navBoutique}</a>}
+          <a href="#contatti">{c.navContact}</a>
+        </div>
+      </nav>
       <fieldset className="languages" aria-label="Lingua / Language">
         <button
           type="button"
@@ -44,14 +55,33 @@ function Header({
           EN
         </button>
       </fieldset>
-      <nav className="section-links" aria-label={c.mainNav}>
-        <a href="#su-misura">{c.navBespoke}</a>
-        <a href="#dettagli">{c.navCraft}</a>
-        {hasCollection && <a href="#creazioni">{c.navCollection}</a>}
-        {hasBoutique && <a href="#boutique">{c.navBoutique}</a>}
-        <a href="#contatti">{c.navContact}</a>
-      </nav>
     </header>
+  );
+}
+
+// Curves share two crossing points to suggest the warp of a folded textile.
+const threads = Array.from(
+  { length: 19 },
+  // biome-ignore lint/complexity/useMaxParams: Array.from provides the strand index.
+  (_, i) =>
+    // biome-ignore lint/style/noMagicNumbers: SVG control points in the thread illustration.
+    `M-8 ${30 + i * 4} C 166 ${206 - i * 7}, 258 ${-38 + i * 5}, 411 91 S 690 ${173 - i * 6}, 851 ${136 + i * 2}`,
+);
+
+function Threads() {
+  return (
+    <svg
+      className="threads"
+      aria-hidden="true"
+      viewBox="0 0 840 190"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="0.6"
+    >
+      {threads.map((d) => (
+        <path d={d} key={d} />
+      ))}
+    </svg>
   );
 }
 
@@ -88,7 +118,10 @@ export function Site({
       <main>
         <section className="hero" aria-labelledby="hero-title">
           {homepage.hero && (
-            <figure className="hero-visual">
+            <figure
+              className="hero-visual"
+              data-original={homepage.hero.photo === heroPhoto || undefined}
+            >
               <img
                 src={photoUrl(homepage.hero.photo)}
                 alt={homepage.hero.photo === heroPhoto ? c.heroAlt : homepage.hero.title[language]}
@@ -102,6 +135,7 @@ export function Site({
               </figcaption>
             </figure>
           )}
+          <Threads />
           <div className="hero-content">
             <p className="eyebrow">{c.heroEyebrow}</p>
             <h1 id="hero-title">
@@ -116,12 +150,12 @@ export function Site({
             <div className="hero-actions">
               <a className="text-link" href="#su-misura">
                 <span>{c.heroCta}</span>
-                <span aria-hidden="true">↘</span>
+                <span aria-hidden="true">→</span>
               </a>
               {scarves.length > 0 && (
                 <a className="text-link" href="#creazioni">
                   <span>{c.collectionCta}</span>
-                  <span aria-hidden="true">↘</span>
+                  <span aria-hidden="true">→</span>
                 </a>
               )}
             </div>
@@ -151,21 +185,23 @@ export function Site({
           <Projects language={language} pictures={homepage.bespoke} />
         </section>
         <section className="atelier" id="dettagli" aria-labelledby="atelier-title">
-          <div className="manifesto">
-            <p className="eyebrow">{c.manifestoEyebrow}</p>
-            <h2 id="atelier-title">
-              {studio?.title ?? (
-                <>
-                  {c.manifestoTitle[0]} <em>{c.manifestoTitle[1]}</em>
-                </>
-              )}
-            </h2>
-            <p className="manifesto-copy">{studio?.text ?? c.manifestoCopy}</p>
+          <div className="atelier-story">
+            <div className="manifesto">
+              <p className="eyebrow">{c.manifestoEyebrow}</p>
+              <h2 id="atelier-title">
+                {studio?.title ?? (
+                  <>
+                    {c.manifestoTitle[0]} <em>{c.manifestoTitle[1]}</em>
+                  </>
+                )}
+              </h2>
+              <p className="manifesto-copy">{studio?.text ?? c.manifestoCopy}</p>
+            </div>
+            <Studio
+              language={language}
+              pictures={homepage.craft.filter((p) => p.role === 'studio')}
+            />
           </div>
-          <Studio
-            language={language}
-            pictures={homepage.craft.filter((p) => p.role === 'studio')}
-          />
           <Craft language={language} pictures={homepage.craft.filter((p) => p.role !== 'studio')} />
         </section>
 
@@ -177,17 +213,29 @@ export function Site({
         <Boutique language={language} pictures={boutique} />
       </main>
       <footer id="contatti">
+        <Threads />
         <div className="footer-top">
-          <a className="footer-brand" href="#top">
-            GMG SETA
+          <a className="brand" href="#top" aria-label={c.backTop}>
+            GMG SETA<span>COMO · ITALIA</span>
           </a>
-          <p>{c.footerPhrase}</p>
-          <a href={`mailto:${email}`}>{email} ↗</a>
+          <address>
+            <p className="eyebrow">{c.navContact}</p>
+            <a href={`mailto:${email}`}>{email}</a>
+            <a href="tel:+39031921270">+39 031 921270</a>
+          </address>
+          <address>
+            <p className="eyebrow">{c.boutique}</p>
+            Via della Chiesa 38
+            <br />
+            22070 Cassina Rizzardi · Como
+          </address>
+          <a className="back-top" href="#top" aria-label={c.backTop}>
+            ↑
+          </a>
         </div>
         <div className="footer-bottom">
-          <span>Via della Chiesa 38 · Cassina Rizzardi · Como</span>
-          <a href="tel:+39031921270">+39 031 921270</a>
           <span>{c.footerConcept}</span>
+          <p>{c.footerPhrase}</p>
         </div>
       </footer>
     </>

@@ -80,12 +80,13 @@ try {
   await page.keyboard.press('ArrowRight');
   await page.getByRole('tabpanel').getByText('The surface of silk.', { exact: true }).waitFor();
   await page.getByRole('button', { name: 'Look closer' }).click();
-  await page.getByRole('button', { name: 'Full view', pressed: true }).waitFor();
+  await page.getByRole('button', { name: 'Zoom out', pressed: true }).waitFor();
   await tabs.last().click();
   await page.getByRole('tabpanel').getByText('Two sides, two colourways.').waitFor();
   await page.getByRole('heading', { name: 'The print archive' }).waitFor();
   await page.getByRole('button', { name: /The finished scarf/ }).click();
-  await page.getByRole('img', { name: 'The finished scarf' }).waitFor();
+  await page.getByRole('heading', { name: 'The finished scarf' }).waitFor();
+  await page.getByText('Once the scarf is tied', { exact: false }).waitFor();
   await page
     .getByRole('region', { name: 'The boutique' })
     .getByRole('link', { name: 'Get directions' })

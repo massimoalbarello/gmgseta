@@ -20,7 +20,8 @@ function craftPicture({ picture, language }: { picture: Picture; language: Langu
   };
 }
 
-const maxZoom = 1.15;
+const maxZoom = 2.8;
+const detailCrop = 1.78;
 const minZoom = 1.01;
 
 function DetailImage({
@@ -34,6 +35,7 @@ function DetailImage({
   const [size, setSize] = useState<number>(detail.size ?? 0);
   const [scale, setScale] = useState(1);
   const [zoomed, setZoomed] = useState(false);
+  const baseScale = detail.size ? Math.min(detailCrop, scale) : 1;
   useEffect(() => {
     const observer = new ResizeObserver(([entry]) => {
       if (!entry) {
@@ -48,7 +50,7 @@ function DetailImage({
   }, [size]);
   return (
     <div className="detail-view">
-      <div className="detail-image" ref={frame}>
+      <div className="detail-image" data-photo={detail.photo} ref={frame}>
         <img
           src={photoUrl(detail.photo)}
           alt={detail.alt}
@@ -61,14 +63,14 @@ function DetailImage({
           }}
           width={detail.size}
           height={detail.size}
-          style={{ transform: `scale(${zoomed ? scale : 1})`, objectPosition: 'center' }}
+          style={{ transform: `scale(${zoomed ? scale : baseScale})` }}
         />
       </div>
       <div className="image-tools">
         <span>{detail.caption}</span>
         <button
           type="button"
-          hidden={scale <= minZoom}
+          hidden={scale / baseScale <= minZoom}
           aria-pressed={zoomed}
           onClick={() => setZoomed(!zoomed)}
         >
@@ -109,14 +111,11 @@ export function Craft({ language, pictures }: { language: Language; pictures: Pi
     event.currentTarget.querySelectorAll('button')[index]?.focus();
   }
   return (
-    <section className="craft section" aria-labelledby="craft-title">
-      <div className="section-top">
-        <p className="eyebrow">{c.craftEyebrow}</p>
-        <span className="section-index">{c.craftIndex}</span>
-      </div>
+    <section className="craft" aria-labelledby="craft-title">
       <div className="craft-layout">
         <DetailImage key={detail.id} detail={detail} c={c} />
         <div className="craft-content">
+          <p className="eyebrow">{c.craftEyebrow}</p>
           <h2 id="craft-title">
             {c.craftTitle[0]}
             <br /> <em>{c.craftTitle[1]}</em>
@@ -134,9 +133,7 @@ export function Craft({ language, pictures }: { language: Language; pictures: Pi
                 tabIndex={i === active ? 0 : -1}
                 onClick={() => setActive(i)}
               >
-                <span>0{i + 1}</span>
                 <span>{tab}</span>
-                <span aria-hidden="true">↗</span>
               </button>
             ))}
           </div>
