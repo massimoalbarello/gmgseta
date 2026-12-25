@@ -68,29 +68,27 @@ function Header({
   );
 }
 
-// Curves share two crossing points to suggest the warp of a folded textile.
-const threads = Array.from(
-  { length: 19 },
-  // biome-ignore lint/complexity/useMaxParams: Array.from provides the strand index.
-  (_, i) =>
-    // biome-ignore lint/style/noMagicNumbers: SVG control points in the thread illustration.
-    `M-8 ${30 + i * 4} C 166 ${206 - i * 7}, 258 ${-38 + i * 5}, 411 91 S 690 ${173 - i * 6}, 851 ${136 + i * 2}`,
-);
+const copyright = '© GMG Seta srl';
 
-function Threads() {
+function Signature({ picture }: { picture: Picture | null }) {
+  const [failed, setFailed] = useState(false);
+  if (!picture || failed) {
+    return <p className="footer-bottom">{copyright}</p>;
+  }
   return (
-    <svg
-      className="threads"
-      aria-hidden="true"
-      viewBox="0 0 840 190"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="0.6"
-    >
-      {threads.map((d) => (
-        <path d={d} key={d} />
-      ))}
-    </svg>
+    <div className="footer-art">
+      <img src={photoUrl(picture.photo)} alt="" loading="lazy" onError={() => setFailed(true)} />
+      <svg viewBox="0 0 2172 724" role="img" aria-label={copyright}>
+        <defs>
+          <path id="silk" d="M880 696 C1005 684 1070 610 1220 607 S1500 697 1660 663" />
+        </defs>
+        <text fill="#fff9e9" textAnchor="middle">
+          <textPath href="#silk" startOffset="56%">
+            {copyright}
+          </textPath>
+        </text>
+      </svg>
+    </div>
   );
 }
 
@@ -271,7 +269,6 @@ export function Site({
         <Boutique language={language} pictures={boutique} />
       </main>
       <footer id="contatti">
-        <Threads />
         <div className="footer-top">
           <a className="brand" href="#top" aria-label={c.backTop}>
             GMG SETA<span>COMO · ITALIA</span>
@@ -296,7 +293,7 @@ export function Site({
             ↑
           </a>
         </div>
-        <p className="footer-bottom">© GMG Seta srl</p>
+        <Signature picture={homepage.footer} />
       </footer>
     </>
   );

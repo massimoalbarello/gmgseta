@@ -72,7 +72,7 @@ export function connections({
         { name: 'gmgseta', version: '1.0.0' },
         {
           instructions:
-            'Manage GMG Seta editorial pages and photos. Upload JPEG, PNG or WebP up to 10 MiB and 20 megapixels. Creation is private. Only publish on explicit request using update_resource_collections. Use homepage-hero, homepage-craft (studio or detail), homepage-bespoke (project) or homepage-gallery (scarf or boutique). Photos need title-it, text-it, title-en, text-en. Match group-id for views of one scarf or steps in one project. Pages need role intro, language it or en. The public site reads the H1 and first paragraph (up to 280 characters). Lower order wins. Each photo displays once. Remove membership to unpublish.',
+            'Manage GMG Seta editorial pages and photos. Upload JPEG, PNG or WebP up to 10 MiB and 20 megapixels. Creation is private. Only publish on explicit request using update_resource_collections. Use homepage-hero (cover or footer), homepage-craft (studio or detail), homepage-bespoke (project) or homepage-gallery (scarf or boutique). Photos need title-it, text-it, title-en, text-en. Match group-id for views of one scarf or steps in one project. Pages need role intro, language it or en. The public site reads the H1 and first paragraph (up to 280 characters). Lower order wins. Each photo displays once. Remove membership to unpublish.',
         },
       );
       registerAssetTools({ server, principal, assetsService, transferCapabilities });

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
 import { type APIRequestContext, type Page, request } from 'playwright';
-import { originalPhotos } from '../apps/web/shared/photos';
+import { photoUrl as assetUrl, heroPhoto, originalPhotos } from '../apps/web/shared/photos';
 import { products } from '../apps/web/shared/products';
 import { sampleJpeg } from '../apps/web/test/fixtures';
 
@@ -324,8 +324,17 @@ async function checkPublishing({
   await page.reload();
   await page.locator('.hero-visual img[src*="unused-shot"]').waitFor();
   assert.equal(await page.locator('img[src*="unused-shot"]').count(), 1);
+  await update({ 'homepage-hero': { role: 'footer' } });
+  await page.reload();
+  const illustration = page.getByRole('contentinfo').locator('img');
+  await illustration.scrollIntoViewIfNeeded();
+  await illustration.evaluate((img: HTMLImageElement) => img.decode());
+  assert.equal(await page.locator('.hero-visual img').getAttribute('src'), assetUrl(heroPhoto));
+  assert.equal(await page.locator('img[src*="unused-shot"]').count(), 1);
   await update({ 'homepage-hero': null });
   await page.reload();
+  await page.locator('.footer-bottom').waitFor();
+  assert.equal(await illustration.count(), 0);
   await page.getByRole('tab', { name: /Silk waves/ }).click();
   await page.getByRole('tabpanel').getByText('Como silk').waitFor();
   await update({ 'homepage-craft': { role: 'studio' } });

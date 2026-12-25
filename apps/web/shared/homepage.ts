@@ -15,6 +15,7 @@ export type Picture = {
 export type Editorial = { title: string; text: string };
 export type Homepage = {
   hero: Picture | null;
+  footer: Picture | null;
   craft: Picture[];
   bespoke: Picture[];
   gallery: Picture[];
@@ -54,6 +55,7 @@ export const originals = {
 export function displays({ homepage, name }: { homepage: Homepage; name: string }) {
   return (
     homepage.hero?.photo === name ||
+    homepage.footer?.photo === name ||
     homepage.craft.some((p) => p.photo === name) ||
     homepage.bespoke.some((p) => p.photo === name) ||
     homepage.gallery.some((p) => p.photo === name)
