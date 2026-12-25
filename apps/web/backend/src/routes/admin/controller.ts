@@ -1,8 +1,13 @@
 import type { Auth } from 'context-assets/lib/auth/better-auth.ts';
 import { createAuthPlugin } from 'context-assets/lib/auth/plugin.ts';
+import { ErrorResponseSchema } from 'context-assets/lib/errors.ts';
 import { AssetListSchema, AssetParamsSchema } from 'context-assets/routes/api/assets/model.ts';
 import { assetSummaryResponse } from 'context-assets/routes/api/assets/summary-model.ts';
-import { CollectionList } from 'context-assets/routes/api/collections/model.ts';
+import {
+  CollectionList,
+  CollectionParams,
+  CollectionResults,
+} from 'context-assets/routes/api/collections/model.ts';
 import { MAX_LIST_LIMIT } from 'context-assets/routes/api/model.ts';
 import {
   KnowledgePageListSchema,
@@ -83,6 +88,29 @@ export function adminLibrary({
       ({ user, query }) =>
         collectionsService.list({ ownerId: user.id, limit: query.limit, offset: query.offset }),
       { query: t.Object(pagination), response: CollectionList },
+    )
+    .get(
+      '/collections/:collectionReadableId/members',
+      async ({ user, params, query, status }) => {
+        const result = await collectionsService.query({
+          ownerId: user.id,
+          readableId: params.collectionReadableId,
+          limit: query.limit,
+          offset: query.offset,
+        });
+        if (result.state === 'not_found') {
+          return status('Not Found', { error: 'Collection not found' });
+        }
+        if (result.state === 'invalid_query') {
+          return status('Bad Request', { error: result.message });
+        }
+        return result.page;
+      },
+      {
+        params: CollectionParams,
+        query: t.Object(pagination),
+        response: { 200: CollectionResults, 400: ErrorResponseSchema, 404: ErrorResponseSchema },
+      },
     );
 }
 

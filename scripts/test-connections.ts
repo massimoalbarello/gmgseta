@@ -36,6 +36,7 @@ async function registerOwner({ page, origin, setupCode }: Check) {
     'pages?limit=1&offset=0&status=active',
     'assets?limit=1&offset=0&status=active',
     'collections?limit=1&offset=0',
+    'collections/homepage-gallery/members?limit=1&offset=0',
     'assets/unused-shot/thumbnail',
   ]) {
     assert.equal(
@@ -233,6 +234,8 @@ async function uploadPhoto({
   return { list, tool };
 }
 
+type LibraryTool = Awaited<ReturnType<typeof uploadPhoto>>['tool'];
+
 async function checkGrouping({
   page,
   update,
@@ -280,7 +283,7 @@ async function checkPublishing({
 }: {
   page: Page;
   origin: string;
-  tool: Awaited<ReturnType<typeof uploadPhoto>>['tool'];
+  tool: LibraryTool;
 }) {
   const collections = await tool({ name: 'list_collections', args: {} });
   assert.deepEqual(collections.items.map((row: { readableId: string }) => row.readableId).sort(), [
@@ -413,7 +416,7 @@ async function checkPages({
 }: {
   page: Page;
   origin: string;
-  tool: Awaited<ReturnType<typeof uploadPhoto>>['tool'];
+  tool: LibraryTool;
 }) {
   const { guide_version } = await tool({ name: 'read_hypermedia_curation_guide', args: {} });
   const changeMessage = 'Test homepage introductions';
@@ -463,6 +466,124 @@ async function checkPages({
   await place({ address: italian, fields: null });
   await place({ address: english, fields: null });
   assert.ok(!(await current()).includes('Archivio tessile'));
+  return { english, italian };
+}
+
+async function createIndex({
+  tool,
+  english,
+  italian,
+}: {
+  tool: LibraryTool;
+  english: string;
+  italian: string;
+}) {
+  const changeMessage = 'Test mixed collection tables';
+  await tool({
+    name: 'create_collection',
+    args: {
+      title: 'Atelier index',
+      description: 'Editorial pages and photographs from the Como atelier.',
+      properties: [
+        { key: 'section', title: 'Section', type: 'text' },
+        { key: 'language', title: 'Language', type: 'category', options: ['Italian', 'English'] },
+        { key: 'review', title: 'Review date', type: 'date' },
+      ],
+      changeMessage,
+    },
+  });
+  const add = ({ address, fields }: { address: string; fields: object }) =>
+    tool({
+      name: 'update_resource_collections',
+      args: { address, changeMessage, collections: { 'atelier-index': fields } },
+    });
+  await add({
+    address: italian,
+    fields: { language: 'Italian', section: 'Introduction', review: '2026-03-20' },
+  });
+  await add({ address: english, fields: { section: 'Introduction', language: 'English' } });
+  const photoCount = 12;
+  for (const photo of originalPhotos.slice(0, photoCount)) {
+    await add({ address: `context-use://asset/${photo}`, fields: { section: 'Photography' } });
+  }
+}
+
+async function checkCollectionTable(page: Page) {
+  const table = page.getByRole('table', { name: 'Atelier index' });
+  const rows = table.getByRole('rowheader');
+  await table.getByRole('rowheader', { name: /Archivio tessile/i }).waitFor();
+  assert.deepEqual(await table.getByRole('columnheader').allTextContents(), [
+    'Title or name',
+    'Section',
+    'Language',
+    'Review date',
+  ]);
+  const values = (title: string) =>
+    table.getByRole('row').filter({ hasText: title }).getByRole('cell').allTextContents();
+  assert.deepEqual(await values('Archivio tessile'), ['Introduction', 'Italian', '2026-03-20']);
+  assert.deepEqual(await values('atelier-disegno'), ['Photography', '—', '—']);
+  const first = await rows.allTextContents();
+  await page.screenshot({ path: 'artifacts/collections.png', fullPage: true });
+  const next = page.waitForRequest(
+    (req) => new URL(req.url()).pathname === '/api/admin/collections/atelier-index/members',
+  );
+  await page.getByRole('link', { name: 'Next', exact: true }).click();
+  assert.equal(new URL((await next).url()).searchParams.get('offset'), String(first.length));
+  await table.getByRole('rowheader', { name: /The silk archive/i }).waitFor();
+  assert.deepEqual(await values('The silk archive'), ['Introduction', 'English', '—']);
+  assert.equal(await page.getByRole('link', { name: 'Next', exact: true }).count(), 0);
+  await page.reload();
+  await table.getByRole('rowheader', { name: /The silk archive/i }).waitFor();
+  await page.getByRole('link', { name: 'Previous', exact: true }).click();
+  await table.getByRole('rowheader', { name: /Archivio tessile/i }).waitFor();
+  assert.deepEqual(await rows.allTextContents(), first);
+  await page.getByRole('link', { name: /Homepage gallery/ }).click();
+  const gallery = page.getByRole('table', { name: 'Homepage gallery' });
+  await gallery.getByRole('columnheader', { name: 'Title · Italiano' }).waitFor();
+  await gallery.getByRole('rowheader', { name: /collection-blossom/ }).waitFor();
+  assert.equal(await gallery.getByRole('columnheader', { name: 'Review date' }).count(), 0);
+  const viewport = page.viewportSize()!;
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  const name = gallery.getByRole('rowheader').first();
+  const start = (await name.boundingBox())!.x;
+  const scroll = page.getByRole('region', { name: 'Homepage gallery columns' });
+  await scroll.evaluate((element) => {
+    element.scrollLeft = element.scrollWidth;
+  });
+  assert.ok(await scroll.evaluate((element) => element.scrollLeft > 0));
+  assert.equal((await name.boundingBox())!.x, start);
+  await gallery
+    .getByRole('columnheader')
+    .first()
+    .evaluate((element) =>
+      element.scrollIntoView({ block: 'start', inline: 'nearest', behavior: 'instant' }),
+    );
+  await page.screenshot({ path: 'artifacts/collections-mobile.png' });
+  await page.setViewportSize(viewport);
+}
+
+async function checkCollectionPagination({ page, tool }: { page: Page; tool: LibraryTool }) {
+  const additionalCollections = 8;
+  for (let index = 1; index <= additionalCollections; index++) {
+    await tool({
+      name: 'create_collection',
+      args: {
+        title: `Studio ${index}`,
+        description: 'Studio project references',
+        changeMessage: 'Check collection pagination',
+      },
+    });
+  }
+  await page.reload();
+  const picker = page.getByRole('navigation', { name: 'Collections pagination' });
+  await picker.getByRole('link', { name: 'Next' }).click();
+  const empty = page.getByRole('table', { name: `Studio ${additionalCollections}` });
+  await empty.getByRole('columnheader', { name: 'Title or name' }).waitFor();
+  await page.getByText('No members.').waitFor();
+  assert.equal(await empty.getByRole('rowheader').count(), 0);
+  await picker.getByRole('link', { name: 'Previous' }).click();
+  await page.getByRole('table', { name: 'Atelier index' }).waitFor();
 }
 
 async function checkLibrary({
@@ -472,7 +593,7 @@ async function checkLibrary({
 }: {
   page: Page;
   origin: string;
-  tool: Awaited<ReturnType<typeof uploadPhoto>>['tool'];
+  tool: LibraryTool;
 }) {
   const link = (name: string) => page.getByRole('link', { name, exact: true });
   for (const path of ['pages?status=active&limit=1&offset=1', 'collections?limit=1&offset=1']) {
@@ -527,13 +648,8 @@ async function checkLibrary({
   assert.equal(await assets.getByRole('listitem').count(), 1);
   await assets.locator('img').evaluate((img: HTMLImageElement) => img.decode());
   await link('Collections').click();
-  await page.getByRole('heading', { name: 'Homepage gallery' }).waitFor();
-  await page.screenshot({ path: 'artifacts/collections.png', fullPage: true });
-  const viewport = page.viewportSize()!;
-  await page.setViewportSize({ width: 390, height: 844 });
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  await page.screenshot({ path: 'artifacts/collections-mobile.png' });
-  await page.setViewportSize(viewport);
+  await checkCollectionTable(page);
+  await checkCollectionPagination({ page, tool });
   await link('Connections').click();
 }
 
@@ -546,7 +662,8 @@ export async function testConnections(input: Check) {
   const access = await connect({ ...input, client });
   const { list, tool } = await uploadPhoto({ client, origin, access });
   await checkPublishing({ page, origin, tool });
-  await checkPages({ page, origin, tool });
+  const pages = await checkPages({ page, origin, tool });
+  await createIndex({ tool, ...pages });
   await checkLibrary({ page, origin, tool });
   await page.getByText('Studio client').waitFor();
   await page.getByText(`${origin}/mcp`).waitFor();

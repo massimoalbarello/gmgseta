@@ -1,3 +1,4 @@
+import type { Collection } from '@context-use/context-use/client';
 import { useQuery } from '@tanstack/react-query';
 import {
   createRootRouteWithContext,
@@ -6,7 +7,15 @@ import {
   RouterProvider,
 } from '@tanstack/react-router';
 import { type ReactNode, useState } from 'react';
-import { type LibraryView, libraryOptions, pageSize, thumbnailUrl } from './queries/library';
+import { CollectionTable } from './collection-table';
+import {
+  collectionsOptions,
+  libraryOptions,
+  membersOptions,
+  pageSize,
+  type ResourceView,
+  thumbnailUrl,
+} from './queries/library';
 
 const fileSize = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 });
 const bytesPerKB = 1024;
@@ -21,26 +30,49 @@ const tabs = {
   collections: 'Collections',
   connections: 'Connections',
 };
-type View = LibraryView | { tab: 'connections' };
+type CollectionsView = {
+  tab: 'collections';
+  page: number;
+  collection?: string;
+  memberPage?: number;
+};
+type View = ResourceView | CollectionsView | { tab: 'connections' };
+
+function pageNumber(value: unknown) {
+  return typeof value === 'number' &&
+    value > 0 &&
+    Number.isSafeInteger(value) &&
+    Number.isSafeInteger(value * pageSize)
+    ? value
+    : 1;
+}
+
 const root = createRootRouteWithContext<{ connections: ReactNode }>()();
 const admin = createRoute({
   getParentRoute: () => root,
   path: '/admin',
-  validateSearch: ({ tab, page, archived }: Record<string, unknown>): View => {
+  validateSearch: ({
+    tab,
+    page,
+    archived,
+    collection,
+    memberPage,
+  }: Record<string, unknown>): View => {
     if (tab === 'connections') {
       return { tab };
     }
-    const selected = tab === 'assets' || tab === 'collections' ? tab : 'pages';
+    if (tab === 'collections') {
+      return {
+        tab,
+        page: pageNumber(page),
+        collection: typeof collection === 'string' ? collection : undefined,
+        memberPage: pageNumber(memberPage),
+      };
+    }
     return {
-      tab: selected,
-      page:
-        typeof page === 'number' &&
-        page > 0 &&
-        Number.isSafeInteger(page) &&
-        Number.isSafeInteger(page * pageSize)
-          ? page
-          : 1,
-      archived: selected !== 'collections' && archived === true,
+      tab: tab === 'assets' ? tab : 'pages',
+      page: pageNumber(page),
+      archived: archived === true,
     };
   },
   component: Workspace,
@@ -76,6 +108,8 @@ function Workspace() {
       </nav>
       {view.tab === 'connections' ? (
         <div className="connections">{connections}</div>
+      ) : view.tab === 'collections' ? (
+        <Collections view={view} />
       ) : (
         <Library view={view} />
       )}
@@ -83,15 +117,28 @@ function Workspace() {
   );
 }
 
-function rangeLabel({ view, count, total }: { view: LibraryView; count: number; total: number }) {
-  if (!count) {
-    return `No ${view.archived ? 'archived ' : ''}${view.tab}${view.page === 1 ? '' : ' on this page'}.`;
+type Results = { items: unknown[]; total: number; nextOffset: number | null };
+
+function rangeLabel({ page, data, name }: { page: number; data: Results; name: string }) {
+  if (!data.items.length) {
+    return `No ${name}${page === 1 ? '' : ' on this page'}.`;
   }
-  const offset = (view.page - 1) * pageSize;
-  return `${offset + 1}–${offset + count} of ${total}`;
+  const offset = (page - 1) * pageSize;
+  return `${offset + 1}–${offset + data.items.length} of ${data.total}`;
 }
 
-function Library({ view }: { view: LibraryView }) {
+function LoadError({ error, retry }: { error: Error; retry: () => void }) {
+  return (
+    <p role="alert">
+      {error.message}{' '}
+      <button type="button" className="minor" onClick={retry}>
+        Retry
+      </button>
+    </p>
+  );
+}
+
+function Library({ view }: { view: ResourceView }) {
   const result = useQuery(libraryOptions(view));
   const { data } = result;
   const { tab, archived } = view;
@@ -100,33 +147,24 @@ function Library({ view }: { view: LibraryView }) {
       <div className="library-tools">
         <p role="status">
           {result.isPending && `Loading ${tab}…`}
-          {data && rangeLabel({ view, count: data.items.length, total: data.total })}
+          {data && rangeLabel({ page: view.page, data, name: archived ? `archived ${tab}` : tab })}
         </p>
-        {tab !== 'collections' && (
-          <nav aria-label="Status">
-            <AdminLink
-              search={{ tab, page: 1, archived: false }}
-              aria-current={!archived ? 'page' : undefined}
-            >
-              Active
-            </AdminLink>
-            <AdminLink
-              search={{ tab, page: 1, archived: true }}
-              aria-current={archived ? 'page' : undefined}
-            >
-              Archived
-            </AdminLink>
-          </nav>
-        )}
+        <nav aria-label="Status">
+          <AdminLink
+            search={{ tab, page: 1, archived: false }}
+            aria-current={!archived ? 'page' : undefined}
+          >
+            Active
+          </AdminLink>
+          <AdminLink
+            search={{ tab, page: 1, archived: true }}
+            aria-current={archived ? 'page' : undefined}
+          >
+            Archived
+          </AdminLink>
+        </nav>
       </div>
-      {result.error && (
-        <p role="alert">
-          {result.error.message}{' '}
-          <button type="button" className="minor" onClick={() => void result.refetch()}>
-            Retry
-          </button>
-        </p>
-      )}
+      {result.error && <LoadError error={result.error} retry={() => void result.refetch()} />}
       {data && data.items.length > 0 && (
         <ul className={tab === 'assets' ? 'admin-photos' : 'admin-rows'}>
           {data.items.map((item) => (
@@ -143,12 +181,11 @@ function Library({ view }: { view: LibraryView }) {
                 <>
                   <div>
                     <h2>{item.title}</h2>
-                    <p>{'excerpt' in item ? item.excerpt : item.description}</p>
+                    <p>{item.excerpt}</p>
                   </div>
                   <span>
-                    {'memberCount' in item
-                      ? `${item.memberCount} ${item.memberCount === 1 ? 'member' : 'members'}`
-                      : `Updated ${new Date(item.updatedAt).toLocaleDateString('en-GB', { dateStyle: 'medium' })}`}
+                    Updated{' '}
+                    {new Date(item.updatedAt).toLocaleDateString('en-GB', { dateStyle: 'medium' })}
                   </span>
                 </>
               )}
@@ -157,34 +194,122 @@ function Library({ view }: { view: LibraryView }) {
         </ul>
       )}
       {data && (
-        <Pagination view={view} hasNext={data.nextOffset !== null} empty={!data.items.length} />
+        <Pagination
+          data={data}
+          page={view.page}
+          label={tabs[view.tab]}
+          search={(page) => ({ ...view, page })}
+        />
       )}
     </section>
   );
 }
 
+function Collections({ view }: { view: CollectionsView }) {
+  const result = useQuery(collectionsOptions(view.page));
+  if (result.isPending) {
+    return <p role="status">Loading collections…</p>;
+  }
+  if (result.error) {
+    return <LoadError error={result.error} retry={() => void result.refetch()} />;
+  }
+  const { data } = result;
+  const selected = view.collection
+    ? data.items.find((item) => item.readableId === view.collection)
+    : data.items[0];
+  return (
+    <section className="library" aria-label="Collections">
+      {data.items.length > 0 && (
+        <nav className="collection-picker" aria-label="Choose a collection">
+          {data.items.map((item) => (
+            <AdminLink
+              key={item.readableId}
+              search={{
+                tab: 'collections',
+                page: view.page,
+                collection: item.readableId,
+                memberPage: 1,
+              }}
+              aria-current={item === selected ? 'page' : undefined}
+            >
+              {item.title} <span>{item.memberCount}</span>
+            </AdminLink>
+          ))}
+        </nav>
+      )}
+      <Pagination
+        data={data}
+        page={view.page}
+        label="Collections"
+        search={(page) => ({ tab: 'collections', page })}
+      />
+      {selected ? (
+        <Members key={selected.readableId} collection={selected} view={view} />
+      ) : (
+        <p role="status">
+          {data.items.length
+            ? 'Choose a collection on this page.'
+            : rangeLabel({ page: view.page, data, name: 'collections' })}
+        </p>
+      )}
+    </section>
+  );
+}
+
+function Members({ collection, view }: { collection: Collection; view: CollectionsView }) {
+  const page = view.memberPage ?? 1;
+  const result = useQuery(membersOptions({ collection: collection.readableId, page }));
+  const { data } = result;
+  return (
+    <>
+      <div className="collection-heading">
+        <h2>{collection.title}</h2>
+        <p role="status">
+          {result.isPending && 'Loading members…'}
+          {data && rangeLabel({ page, data, name: 'members' })}
+        </p>
+      </div>
+      {collection.description && <p className="collection-description">{collection.description}</p>}
+      {result.error && <LoadError error={result.error} retry={() => void result.refetch()} />}
+      {data && (
+        <>
+          <CollectionTable collection={collection} members={data.items} />
+          <Pagination
+            data={data}
+            page={page}
+            label="Members"
+            search={(memberPage) => ({ ...view, collection: collection.readableId, memberPage })}
+          />
+        </>
+      )}
+    </>
+  );
+}
+
 function Pagination({
-  view,
-  hasNext,
-  empty,
+  data,
+  page,
+  label,
+  search,
 }: {
-  view: LibraryView;
-  hasNext: boolean;
-  empty: boolean;
+  data: Results;
+  page: number;
+  label: string;
+  search: (page: number) => ResourceView | CollectionsView;
 }) {
-  const { page } = view;
-  if (page === 1 && !hasNext) {
+  if (page === 1 && data.nextOffset === null) {
     return null;
   }
+  const empty = !data.items.length;
   return (
-    <nav className="pagination" aria-label="Pagination">
+    <nav className="pagination" aria-label={`${label} pagination`}>
       {page > 1 && (
-        <AdminLink search={{ ...view, page: empty ? 1 : page - 1 }}>
+        <AdminLink search={search(empty ? 1 : page - 1)}>
           {empty ? 'First page' : 'Previous'}
         </AdminLink>
       )}
       <span>Page {page}</span>
-      {hasNext && <AdminLink search={{ ...view, page: page + 1 }}>Next</AdminLink>}
+      {data.nextOffset !== null && <AdminLink search={search(page + 1)}>Next</AdminLink>}
     </nav>
   );
 }

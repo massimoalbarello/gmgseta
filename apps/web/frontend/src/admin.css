@@ -259,3 +259,123 @@
     font-size: 12px;
   }
 }
+
+.collection-picker {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 24px 0 32px;
+}
+.collection-picker a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  background: #eee9df;
+}
+.collection-picker a[aria-current],
+.collection-picker a:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.collection-picker span {
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+.collection-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 20px;
+}
+.collection-heading h2 {
+  margin-bottom: 0;
+}
+.collection-heading p,
+.collection-description {
+  font-size: 13px;
+  color: var(--muted);
+}
+.collection-description {
+  margin-top: 8px;
+  line-height: 1.6;
+  max-width: 100ch;
+}
+.admin .collection-scroll {
+  overflow-x: auto;
+  margin-top: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.collection-scroll table {
+  width: 100%;
+  border-spacing: 0;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.collection-scroll th,
+.collection-scroll td {
+  min-width: 160px;
+  max-width: 300px;
+  padding: 14px 16px;
+  vertical-align: top;
+  border-top: 1px solid var(--line);
+}
+.collection-scroll td {
+  white-space: pre-wrap;
+}
+.collection-scroll th {
+  font-weight: 600;
+  background: var(--paper);
+}
+.collection-scroll thead th {
+  font-size: 13px;
+  color: var(--accent);
+  background: #eee9df;
+}
+.collection-scroll th:first-child {
+  position: sticky;
+  left: 0;
+  border-right: 1px solid var(--line);
+  min-width: clamp(130px, 36vw, 210px);
+  max-width: clamp(130px, 36vw, 210px);
+}
+.collection-scroll small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-weight: 400;
+  text-transform: capitalize;
+}
+.collection-scroll tbody tr:hover > * {
+  background: #f1ebe2;
+}
+.collection-scroll + .pagination {
+  margin-top: 0;
+  border-top: 0;
+}
+@media (max-width: 600px) {
+  .collection-picker {
+    margin: 18px 0 22px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .collection-picker a {
+    padding: 10px;
+    gap: 6px;
+    justify-content: space-between;
+    font-size: 12px;
+  }
+  .collection-heading h2 {
+    font-size: 26px;
+  }
+  .collection-scroll th,
+  .collection-scroll td {
+    padding: 10px;
+    font-size: 13px;
+  }
+}
