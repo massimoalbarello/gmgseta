@@ -780,6 +780,10 @@ html:has(.cover-view[open]) {
   padding-top: 108px;
   padding-bottom: 110px;
 }
+.collection .section-top :is(.eyebrow, .section-index) {
+  text-transform: none;
+  font-variant-caps: small-caps;
+}
 .collection .section-top {
   padding-top: 0;
   margin-bottom: 35px;
