@@ -62,6 +62,21 @@ async function checkPublicPage(page: Page) {
   assert.deepEqual(adminRequests, []);
 }
 
+async function checkStudioScroll(page: Page) {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const track = page.locator('.studio-track');
+  await track.evaluate((element) =>
+    element.scrollIntoView({ block: 'center', behavior: 'instant' }),
+  );
+  await page.locator('.studio-progress').waitFor({ state: 'attached' });
+  const appearance = await track.evaluate((element) => {
+    const { opacity, clipPath } = getComputedStyle(element);
+    return { opacity, clipPath };
+  });
+  assert.deepEqual(appearance, { opacity: '1', clipPath: 'none' });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+}
+
 async function checkCover(page: Page) {
   const opener = page.getByRole('button', { name: 'Mostra la foto intera' });
   const cover = page.locator('.hero-visual img');
@@ -158,6 +173,7 @@ try {
   await page.getByRole('heading', { name: 'Custom scarves' }).waitFor();
   await page.getByText('Each piece carries your own label.', { exact: false }).waitFor();
   await page.getByRole('heading', { name: 'Production for fashion brands' }).waitFor();
+  await checkStudioScroll(page);
   const studio = page.getByRole('figure', { name: 'About us' });
   assert.equal(await studio.getByRole('button', { name: 'Pause slideshow' }).count(), 0);
   await studio.getByRole('heading', { name: 'At the design table' }).waitFor();
