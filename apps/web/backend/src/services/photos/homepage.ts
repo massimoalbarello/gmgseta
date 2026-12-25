@@ -22,7 +22,7 @@ const properties = Object.entries(keys).map(([key, title]) => ({
   type: 'text' as const,
 }));
 const roles = {
-  hero: ['cover', 'footer'],
+  hero: ['cover', 'footer', 'logo'],
   craft: ['detail', 'studio'],
   bespoke: ['project'],
   gallery: ['scarf', 'boutique'],
@@ -144,7 +144,8 @@ function selectHomepage(members: Member[]): Homepage {
   const artwork = candidates('hero');
   const hero = artwork.find((p) => !p.role || p.role === 'cover') ?? null;
   const footer = artwork.find((p) => p.role === 'footer') ?? null;
-  const used = new Set([hero?.photo, footer?.photo]);
+  const logo = artwork.find((p) => p.role === 'logo') ?? null;
+  const used = new Set([hero?.photo, footer?.photo, logo?.photo]);
   function pictures(section: Exclude<Section, 'hero'>): Picture[] {
     const selected: Picture[] = [];
     for (const picture of candidates(section)) {
@@ -159,6 +160,7 @@ function selectHomepage(members: Member[]): Homepage {
   return {
     hero,
     footer,
+    logo,
     craft: pictures('craft'),
     bespoke: pictures('bespoke'),
     gallery: pictures('gallery'),

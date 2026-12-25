@@ -40,6 +40,18 @@ export function createApp({
     })
     .get('/index.html', ({ query }) => redirect(query.lang === 'en' ? '/?lang=en' : '/'))
     .get('/en.html', () => redirect('/?lang=en'))
+    .get('/api/favicon.png', async () => {
+      const { logo } = await homepage.current();
+      const image = logo && (await photos.read(logo.photo));
+      if (!image) {
+        return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
+      }
+      const size = 64;
+      const icon = await new Bun.Image(await image.bytes()).resize(size, size).png().bytes();
+      return new Response(new Uint8Array(icon), {
+        headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=3600' },
+      });
+    })
     .get('/api/homepage', ({ set }) => {
       set.headers['cache-control'] = 'no-store';
       return homepage.current();

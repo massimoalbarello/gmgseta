@@ -6,6 +6,7 @@ import { products } from '../apps/web/shared/products';
 import { sampleJpeg } from '../apps/web/test/fixtures';
 
 const callback = 'http://127.0.0.1/callback';
+const noContent = 204;
 const unauthorized = 401;
 const notFound = 404;
 const verifierLength = 32;
@@ -331,7 +332,19 @@ async function checkPublishing({
   await illustration.evaluate((img: HTMLImageElement) => img.decode());
   assert.equal(await page.locator('.hero-visual img').getAttribute('src'), assetUrl(heroPhoto));
   assert.equal(await page.locator('img[src*="unused-shot"]').count(), 1);
+  await update({ 'homepage-hero': { role: 'logo' } });
+  await page.reload();
+  const icon = await page.locator('link[rel="icon"]').getAttribute('href');
+  assert.ok(icon);
+  const favicon = await page.request.get(new URL(icon, origin).href);
+  assert.equal(favicon.headers()['content-type'], 'image/png');
+  const iconSize = 64;
+  const metadata = await new Bun.Image(await favicon.body()).metadata();
+  assert.deepEqual([metadata.format, metadata.width, metadata.height], ['png', iconSize, iconSize]);
+  assert.equal(await page.locator('.hero-visual img').getAttribute('src'), assetUrl(heroPhoto));
+  assert.equal(await page.locator('img[src*="unused-shot"]').count(), 0);
   await update({ 'homepage-hero': null });
+  assert.equal((await page.request.get(new URL(icon, origin).href)).status(), noContent);
   await page.reload();
   await page.locator('.footer-bottom').waitFor();
   assert.equal(await illustration.count(), 0);

@@ -23,6 +23,7 @@ test('only hashed bundles are immutable and missing resources never return landi
         Promise.resolve({
           hero: null,
           footer: null,
+          logo: null,
           craft: [],
           bespoke: [],
           gallery: [],

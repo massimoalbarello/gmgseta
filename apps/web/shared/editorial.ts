@@ -93,11 +93,11 @@ export const editorial = {
       order: 10,
       title: {
         it: 'La boutique GMG',
-        en: 'The GMG Boutique',
+        en: 'The GMG boutique',
       },
       text: {
-        it: 'La BOUTIQUE GMG si trova in Via della Chiesa 38, Cassina Rizzardi a Como. Tel. 031 921270.',
-        en: 'The GMG BOUTIQUE is located at Via della Chiesa 38, Cassina Rizzardi, Como. Tel. 031 921270.',
+        it: 'La boutique GMG si trova in Via della Chiesa 38, Cassina Rizzardi a Como. Tel. 031 921270.',
+        en: 'The GMG boutique is located at Via della Chiesa 38, Cassina Rizzardi, Como. Tel. 031 921270.',
       },
     },
   ],
