@@ -340,6 +340,11 @@ async function checkPublishing({
   await update({ 'homepage-craft': { role: 'studio', order: '1' } });
   await page.reload();
   await page.locator('.studio').getByText('Silk waves').waitFor();
+  await update({ 'homepage-craft': null, 'homepage-bespoke': { 'group-id': null } });
+  await page.reload();
+  const cover = page.locator('#su-misura .project');
+  await cover.getByRole('img', { name: 'Como silk' }).waitFor();
+  assert.equal((await cover.innerText()).trim(), '');
   const placeDetail = (fields: object | null) =>
     tool({
       name: 'update_resource_collections',
@@ -350,7 +355,7 @@ async function checkPublishing({
       },
     });
   await placeDetail({ ...item, 'title-en': 'Finished gift', 'group-id': 'flora', order: '12' });
-  await update({ 'homepage-craft': null, 'homepage-bespoke': { order: '10' } });
+  await update({ 'homepage-bespoke': { 'group-id': 'flora', order: '10' } });
   await page.reload();
   const project = page.getByRole('article', { name: 'Silk waves' });
   await project.waitFor();

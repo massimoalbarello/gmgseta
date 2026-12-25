@@ -79,7 +79,7 @@ export function Studio({ language, pictures }: Props) {
             data-photo={p.photo}
             loading="lazy"
             src={photoUrl(p.photo)}
-            alt={p.title[language]}
+            alt={p.text[language]}
             aria-hidden={selected !== p}
           />
         ))}
@@ -127,10 +127,9 @@ export function Studio({ language, pictures }: Props) {
           </div>
         )}
         <div aria-live={paused ? 'polite' : 'off'} aria-atomic="true">
-          <div key={selected.photo} className="studio-caption">
-            <h3>{selected.title[language]}</h3>
-            <p>{selected.text[language]}</p>
-          </div>
+          <h3 key={selected.photo} className="studio-caption">
+            {selected.title[language]}
+          </h3>
         </div>
       </figcaption>
     </figure>
@@ -176,13 +175,7 @@ export function Projects({ pictures, language }: Props) {
       <ProjectStory key={cover.photo} pictures={steps} language={language} />
     ) : (
       <figure className="project" key={cover.photo}>
-        <div className="project-image">
-          <img loading="lazy" src={photoUrl(cover.photo)} alt={cover.title[language]} />
-        </div>
-        <figcaption className="project-caption">
-          <h3>{cover.title[language]}</h3>
-          <p>{cover.text[language]}</p>
-        </figcaption>
+        <img loading="lazy" src={photoUrl(cover.photo)} alt={cover.text[language]} />
       </figure>
     ),
   );

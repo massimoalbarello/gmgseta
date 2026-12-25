@@ -69,12 +69,9 @@ export function Collection({
                 <h3>{p.title[language]}</h3>
                 <span>{String(index + 1).padStart(2, '0')}</span>
               </div>
-              {product && (
-                <p>
-                  {c.fabric[product.material]} · {product.size}
-                </p>
-              )}
-              <p className="product-story">{p.text[language]}</p>
+              <p>
+                {product ? `${c.fabric[product.material]} · ${product.size}` : p.text[language]}
+              </p>
             </button>
           );
         })}
