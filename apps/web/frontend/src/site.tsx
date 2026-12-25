@@ -238,8 +238,8 @@ export function Site({
           </div>
           <div className="personalized">
             <h3>{c.personalizedTitle}</h3>
-            <p>{c.occasions}</p>
             <p>{c.personalizedCopy}</p>
+            <p>{c.occasions}</p>
           </div>
           <Projects language={language} pictures={homepage.bespoke} />
         </section>
