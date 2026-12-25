@@ -462,16 +462,18 @@ html:has(.cover-view[open]) {
 .boutique .text-link {
   margin-top: 28px;
 }
-.bespoke:not(:has(.project)) .bespoke-copy {
-  grid-column: 1 / -1;
-  justify-self: center;
-  text-align: center;
-}
-.bespoke:not(:has(.project)) .bespoke-copy .eyebrow {
-  justify-content: center;
-}
-.bespoke:not(:has(.project)) .bespoke-copy .eyebrow::before {
-  display: none;
+@media (width > 760px) {
+  .bespoke:not(:has(.project)) .bespoke-copy {
+    grid-column: 1 / -1;
+    justify-self: center;
+    text-align: center;
+  }
+  .bespoke:not(:has(.project)) .bespoke-copy .eyebrow {
+    justify-content: center;
+  }
+  .bespoke:not(:has(.project)) .bespoke-copy .eyebrow::before {
+    display: none;
+  }
 }
 .project {
   grid-column: 1;
@@ -492,6 +494,7 @@ html:has(.cover-view[open]) {
   margin-top: 60px;
 }
 .project-image {
+  aspect-ratio: 4 / 5;
   display: block;
   overflow: hidden;
   background: #ede7df;
@@ -513,73 +516,56 @@ html:has(.cover-view[open]) {
   transform-origin: 65% 70%;
 }
 
-.project-caption h3 {
-  font-size: clamp(22px, 1.8vw, 32px);
-  letter-spacing: -0.03em;
-}
-.project-caption h3 + p {
-  max-width: 45ch;
-  font-size: clamp(12px, 0.94vw, 15px);
-  color: var(--muted);
-  line-height: 1.7;
-}
 .project-story {
+  container-type: inline-size;
   grid-column: 2;
   min-width: 0;
   align-self: start;
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 12px;
-}
-.project-story .project-caption {
-  min-height: 5.7em;
-}
-.project-story .eyebrow {
-  margin-bottom: 6px;
-}
-.project-story .project-caption > div {
-  display: flex;
-  align-items: baseline;
-  gap: 16px;
-}
-.project-story h3 {
-  flex: 0 0 auto;
-  max-width: 45%;
-  font-style: italic;
 }
 .project-steps {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(12px, 1.4vw, 25px);
+  align-items: start;
+  gap: 20px clamp(10px, 1vw, 18px);
+  margin-top: 16px;
 }
 .project-steps button {
   text-align: left;
-  max-width: 250px;
+  cursor: zoom-in;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
-.project-steps .project-image {
-  height: clamp(92px, min(9vw, 14svh), 175px);
+.project-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px;
+  margin-top: 9px;
+  font: italic clamp(16px, 1.3vw, 23px) / 1.2 var(--serif);
+  letter-spacing: -0.035em;
 }
-.project-steps button > span + span {
-  display: block;
-  padding-top: 4px;
-  margin-top: 6px;
-  border-top: 1px solid var(--line);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
-}
-.project-steps button:is(:hover, [aria-pressed="true"]) > span + span {
+.project-title span {
   color: var(--accent);
-  border-color: currentColor;
-  font-weight: 600;
+  font: 400 0.85em / 1 var(--sans);
 }
-.project-steps button[aria-pressed="false"] img {
-  filter: saturate(0.6);
-  opacity: 0.82;
+.project-steps button:is(:hover, :focus-visible) {
+  color: var(--accent);
 }
-.project-steps button:hover img {
-  opacity: 1;
+.project-steps button:is(:hover, :focus-visible) .project-title {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@container (width < 416px) {
+  .project-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 14px;
+  }
+  .project-image {
+    aspect-ratio: 1;
+  }
+  .project-title {
+    font-size: 18px;
+  }
 }
 
 /* The studio and the archive */
@@ -897,6 +883,11 @@ html:has(.cover-view[open]) {
   color: var(--muted);
   margin-top: 24px;
 }
+.project-story .photo-story {
+  font-size: 15px;
+  line-height: 1.6;
+  margin-top: 14px;
+}
 .dialog-copy dl {
   margin: 28px 0 0;
 }
@@ -918,7 +909,7 @@ html:has(.cover-view[open]) {
 .products {
   row-gap: 54px;
 }
-#product-dialog {
+.photo-dialog {
   width: min(1040px, 94vw);
 }
 .dialog-copy {
@@ -952,20 +943,24 @@ html:has(.cover-view[open]) {
   background: var(--paper);
   padding: 4px 10px;
 }
-.scarf-layout {
+.photo-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   align-items: center;
   gap: clamp(28px, 5vw, 65px);
 }
-.scarf-photo {
-  background: #eae4d9;
+.dialog-photo {
   aspect-ratio: 1;
+}
+.collection .dialog-photo {
+  background: #eae4d9;
   padding: 5%;
 }
-.scarf-photo img {
+.dialog-photo img {
   height: 100%;
   object-fit: contain;
+}
+.collection .dialog-photo img {
   mix-blend-mode: multiply;
 }
 .photo-controls {
@@ -986,15 +981,15 @@ html:has(.cover-view[open]) {
   background: #eae4d9;
 }
 @media (max-width: 760px) {
-  .scarf-layout {
+  .photo-layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
   }
-  #product-dialog {
+  .photo-dialog {
     width: min(500px, 94vw);
     padding-top: 48px;
   }
-  .scarf-photo {
+  .dialog-photo {
     width: min(100%, 40vh);
     margin: auto;
   }
@@ -1249,7 +1244,8 @@ footer {
   .hero-actions .text-link {
     gap: 8px;
   }
-  h2 {
+  h2,
+  .bespoke-heading h2 {
     font-size: clamp(38px, 10.2vw, 56px);
   }
   .eyebrow {
@@ -1267,11 +1263,7 @@ footer {
     grid-column: 1;
   }
   .bespoke-heading h2 {
-    font-size: clamp(26px, 7.6vw, 42px);
     margin-top: 8px;
-  }
-  .bespoke-heading br {
-    display: none;
   }
   .bespoke-message > p {
     margin-top: 12px;
@@ -1281,7 +1273,7 @@ footer {
     gap: 5px;
   }
   .project {
-    grid-row: 2;
+    grid-row: auto;
     min-height: clamp(90px, 13svh, 190px);
   }
   .studio h3 {
@@ -1290,20 +1282,11 @@ footer {
   .studio-controls {
     gap: 4px;
   }
-  .project-caption h3 {
-    font-size: 19px;
-  }
-  .project-caption h3 + p {
-    line-height: 1.45;
+  .personalized {
+    margin-top: 16px;
   }
   .personalized h3 {
-    font-size: 26px;
-  }
-  .project-story {
-    gap: 8px;
-  }
-  .project-story .project-caption > div {
-    gap: 12px;
+    font-size: clamp(23px, 6.5vw, 36px);
   }
   .atelier-story,
   .craft-layout,
@@ -1322,18 +1305,8 @@ footer {
   .boutique h2 + p {
     margin-top: 18px;
   }
-  .project-steps button > span + span {
-    font-size: 0;
-    padding-top: 0;
-    border-width: 2px;
-  }
-  .project-steps .project-image {
-    aspect-ratio: 1;
-    height: auto;
-  }
-  .project-steps {
-    gap: 8px;
-    grid-template-columns: repeat(auto-fit, minmax(min(19%, 100px), 1fr));
+  .project-story {
+    margin-top: 16px;
   }
   .craft {
     padding: 60px var(--gutter);
@@ -1405,7 +1378,7 @@ footer {
   .dialog-copy dl {
     margin: 18px 0 0;
   }
-  #product-dialog {
+  .photo-dialog {
     padding: 45px 22px 28px;
   }
   .boutique .portrait {
@@ -1581,7 +1554,7 @@ footer:has(.footer-art) {
     }
   }
   .hero-content,
-  .scarf-photo img,
+  .dialog-photo img,
   .detail-image img,
   #craft-panel h3 {
     animation: reveal 0.55s ease-out;

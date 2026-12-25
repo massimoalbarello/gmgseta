@@ -112,12 +112,20 @@ async function checkNavigation(page: Page) {
   const row = await navigation.boundingBox();
   assert.ok(logo && row && row.y >= logo.y + logo.height, 'Section links sit below the logo');
   const links = navigation.getByRole('link');
-  const sections = ['#su-misura', '#dettagli', '#creazioni', '#boutique', '#contatti'];
-  assert.equal(await links.count(), sections.length);
-  for (const section of sections) {
-    const link = navigation.locator(`a[href="${section}"]`);
-    assert.ok(await link.isVisible(), section);
-    assert.equal(await page.locator(section).count(), 1);
+  const sections = ['#su-misura', '#creazioni', '#dettagli', '#boutique', '#contatti'];
+  assert.deepEqual(
+    await links.evaluateAll((items) => items.map((item) => item.getAttribute('href'))),
+    sections,
+  );
+  assert.deepEqual(
+    await page
+      .locator(sections.join(','))
+      .evaluateAll((items) => items.map((item) => `#${item.id}`)),
+    sections,
+    'Page sections follow the navigation order',
+  );
+  for (const link of await links.all()) {
+    assert.ok(await link.isVisible());
   }
 }
 
@@ -182,7 +190,7 @@ try {
   await page.getByRole('button', { name: 'Zoom out', pressed: true }).waitFor();
   await tabs.last().click();
   await page.getByRole('tabpanel').getByText('Two sides, two colourways.').waitFor();
-  await page.getByRole('heading', { name: 'Custom scarves' }).waitFor();
+  await page.getByRole('heading', { name: 'Custom accessories' }).waitFor();
   await page.getByText('Each piece carries your own label.', { exact: false }).waitFor();
   await page.getByRole('heading', { name: 'Production for fashion brands' }).waitFor();
   await checkStudioScroll(page);
@@ -196,9 +204,18 @@ try {
   await studio.getByRole('heading', { name: 'The print archive' }).waitFor();
   await studio.getByRole('button', { name: 'Previous photo' }).click();
   await studio.getByRole('heading', { name: 'At the design table' }).waitFor();
-  await page.getByRole('button', { name: /The finished scarf/ }).click();
-  await page.getByRole('heading', { name: 'The finished scarf' }).waitFor();
-  await page.getByText('Once the scarf is tied', { exact: false }).waitFor();
+  const finishedScarf = page.getByRole('button', { name: 'The finished scarf' });
+  await finishedScarf.click();
+  const project = page.getByRole('dialog');
+  await project.getByRole('heading', { name: 'The finished scarf' }).waitFor();
+  await project.getByText('Once the scarf is tied', { exact: false }).waitFor();
+  await page.keyboard.press('ArrowRight');
+  await project.getByRole('img', { name: 'The gift' }).waitFor();
+  await project.getByRole('button', { name: 'Next photo' }).click();
+  await project.getByRole('heading', { name: 'The watercolour' }).waitFor();
+  await page.keyboard.press('Escape');
+  await project.waitFor({ state: 'hidden' });
+  assert.ok(await finishedScarf.evaluate((button) => button === document.activeElement));
   await page
     .getByRole('region', { name: 'The boutique' })
     .getByRole('link', { name: 'Get directions' })
@@ -241,7 +258,21 @@ try {
   await checkPublicPage(page);
   await page.getByRole('navigation').getByRole('link', { name: 'Per le aziende' }).click();
   await page.waitForURL(/#su-misura$/);
-  await page.getByRole('heading', { name: 'Sciarpe personalizzate' }).waitFor();
+  const production = page.getByRole('heading', {
+    level: 2,
+    name: 'Produzione per i brand di moda',
+  });
+  const accessories = page.getByRole('heading', { level: 3, name: 'Accessori personalizzati' });
+  const fontSize = (heading: Element) => Number.parseFloat(getComputedStyle(heading).fontSize);
+  const minimumHeadingRatio = 1.4;
+  assert.ok(
+    (await production.evaluate(fontSize)) >=
+      minimumHeadingRatio * (await accessories.evaluate(fontSize)),
+    'The production heading stays clearly larger than the accessories subheading on phones',
+  );
+  const contact = await page.locator('#su-misura a[href^="mailto:"]').boundingBox();
+  const subheading = await accessories.boundingBox();
+  assert.ok(contact && subheading && contact.y + contact.height < subheading.y);
   for (const email of ['stylist', 'miriam', 'info']) {
     const address = `${email}@gmgseta.com`;
     assert.equal(

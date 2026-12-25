@@ -2,6 +2,7 @@ import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { copy, type Language } from '../../shared/content';
 import type { Picture } from '../../shared/homepage';
 import { photoUrl } from '../../shared/photos';
+import { PhotoDialog } from './photo-dialog';
 import { groupPictures } from './scarves';
 
 type Props = { language: Language; pictures: Picture[] };
@@ -151,34 +152,38 @@ export function Studio({ language, pictures }: Props) {
 }
 
 function ProjectStory({ pictures, language }: Props) {
-  const [index, setIndex] = useState(0);
-  const selected = pictures[index]!;
+  const [selected, setSelected] = useState<number>();
+  const title = copy[language].projectSteps;
   return (
     <article className="project-story" aria-label={pictures[0]!.title[language]}>
-      <div className="project-caption">
-        <p className="eyebrow">{copy[language].projectSteps}</p>
-        <div aria-live="polite">
-          <h3>{selected.title[language]}</h3>
-          <p>{selected.text[language]}</p>
-        </div>
-      </div>
+      <p className="eyebrow">{title}</p>
       <div className="project-steps">
-        {/* biome-ignore lint/complexity/useMaxParams: map supplies the display index. */}
-        {pictures.map((p, i) => (
+        {/* biome-ignore lint/complexity/useMaxParams: map supplies the starting photo index. */}
+        {pictures.map((p, index) => (
           <button
             type="button"
             key={p.photo}
-            aria-pressed={i === index}
-            aria-label={p.title[language]}
-            onClick={() => setIndex(i)}
+            aria-haspopup="dialog"
+            onClick={() => setSelected(index)}
           >
             <span className="project-image" data-photo={p.photo}>
-              <img loading="lazy" src={photoUrl(p.photo)} alt={p.title[language]} />
+              <img loading="lazy" src={photoUrl(p.photo)} alt="" />
             </span>
-            <span>{String(i + 1).padStart(2, '0')}</span>
+            <span className="project-title">
+              {p.title[language]} <span aria-hidden="true">↗</span>
+            </span>
           </button>
         ))}
       </div>
+      {selected !== undefined && (
+        <PhotoDialog
+          pictures={pictures}
+          initialIndex={selected}
+          eyebrow={title}
+          language={language}
+          onClose={() => setSelected(undefined)}
+        />
+      )}
     </article>
   );
 }
