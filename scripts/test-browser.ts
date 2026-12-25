@@ -40,11 +40,18 @@ async function checkCover(page: Page) {
 }
 
 async function checkNavigation(page: Page) {
-  const links = page.getByRole('navigation').getByRole('link');
+  const logo = await page
+    .getByRole('banner')
+    .getByRole('link', { name: 'GMG Seta home' })
+    .boundingBox();
+  const navigation = page.getByRole('navigation');
+  const row = await navigation.boundingBox();
+  assert.ok(logo && row && row.y >= logo.y + logo.height, 'Section links sit below the logo');
+  const links = navigation.getByRole('link');
   const sections = ['#su-misura', '#dettagli', '#creazioni', '#boutique', '#contatti'];
   assert.equal(await links.count(), sections.length);
   for (const section of sections) {
-    const link = page.getByRole('navigation').locator(`a[href="${section}"]`);
+    const link = navigation.locator(`a[href="${section}"]`);
     assert.ok(await link.isVisible(), section);
     assert.equal(await page.locator(section).count(), 1);
   }
@@ -75,6 +82,7 @@ try {
   await page.getByRole('heading', { name: 'Foulard e sciarpe Made in Italy.' }).waitFor();
   await page.evaluate(() => document.fonts.ready);
   await checkPublicPage(page);
+  await checkNavigation(page);
   await page.screenshot({ path: 'artifacts/desktop.png' });
   await checkCover(page);
   await page.getByRole('button', { name: 'EN', exact: true }).click();
