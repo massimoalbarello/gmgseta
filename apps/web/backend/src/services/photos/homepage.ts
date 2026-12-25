@@ -22,7 +22,7 @@ const properties = Object.entries(keys).map(([key, title]) => ({
   type: 'text' as const,
 }));
 const roles = {
-  hero: ['cover'],
+  hero: ['cover', 'footer'],
   craft: ['detail', 'studio'],
   bespoke: ['project'],
   gallery: ['scarf', 'boutique'],
@@ -137,27 +137,28 @@ function introductions(members: Member[]) {
 }
 
 function selectHomepage(members: Member[]): Homepage {
-  const used = new Set<string>();
-  function pictures(section: Section): Picture[] {
+  function candidates(section: Section): Picture[] {
     const rows = members.filter((row) => row.collection === collectionId(section));
-    const candidates: Picture[] = rows.length
-      ? ordered(rows.flatMap(published))
-      : originals[section];
+    return rows.length ? ordered(rows.flatMap(published)) : originals[section];
+  }
+  const artwork = candidates('hero');
+  const hero = artwork.find((p) => !p.role || p.role === 'cover') ?? null;
+  const footer = artwork.find((p) => p.role === 'footer') ?? null;
+  const used = new Set([hero?.photo, footer?.photo]);
+  function pictures(section: Exclude<Section, 'hero'>): Picture[] {
     const selected: Picture[] = [];
-    for (const picture of candidates) {
+    for (const picture of candidates(section)) {
       if (used.has(picture.photo) || (picture.role && !roles[section].includes(picture.role))) {
         continue;
       }
       selected.push(picture);
       used.add(picture.photo);
-      if (section === 'hero') {
-        break;
-      }
     }
     return selected;
   }
   return {
-    hero: pictures('hero')[0] ?? null,
+    hero,
+    footer,
     craft: pictures('craft'),
     bespoke: pictures('bespoke'),
     gallery: pictures('gallery'),

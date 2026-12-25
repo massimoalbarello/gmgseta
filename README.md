@@ -14,7 +14,7 @@ The first MCP client approval prepares four collections with the original photog
 
 | Collection | Default photo role | Additional photo role |
 | --- | --- | --- |
-| `homepage-hero` | `cover` selects the first eligible photo | |
+| `homepage-hero` | `cover` for the opening photo | `footer` for the 3:1 illustrated scarf with the curved copyright |
 | `homepage-craft` | `detail` creates a craftsmanship tab | `studio` shows the team, archive or workshop in the atelier |
 | `homepage-bespoke` | `project` shows a step of a custom project | |
 | `homepage-gallery` | `scarf` adds a design or another view of it | `boutique` shows the shop with directions |
