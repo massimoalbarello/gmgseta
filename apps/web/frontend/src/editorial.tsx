@@ -5,10 +5,11 @@ import { photoUrl } from '../../shared/photos';
 import { groupPictures } from './scarves';
 
 type Props = { language: Language; pictures: Picture[] };
-const visibleShare = 0.45;
+const visibleShare = 0.3;
 
 export function Studio({ language, pictures }: Props) {
   const track = useRef<HTMLDivElement>(null);
+  const touchStart = useRef<React.Touch | undefined>(undefined);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -56,13 +57,26 @@ export function Studio({ language, pictures }: Props) {
   }
 
   return (
-    <figure className="studio" data-visible={visible} aria-label={c.navCraft}>
+    <figure className="studio" aria-label={c.navCraft}>
       <div
         className="studio-track"
         ref={track}
-        onPointerDown={() => setPaused(true)}
+        onTouchStart={(event) => {
+          touchStart.current = event.touches[0];
+        }}
+        onTouchMove={(event) => {
+          const start = touchStart.current;
+          const touch = event.touches[0];
+          if (
+            start &&
+            touch &&
+            Math.abs(touch.clientX - start.clientX) > Math.abs(touch.clientY - start.clientY)
+          ) {
+            setPaused(true);
+          }
+        }}
         onWheel={(event) => {
-          if (event.deltaX) {
+          if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
             setPaused(true);
           }
         }}

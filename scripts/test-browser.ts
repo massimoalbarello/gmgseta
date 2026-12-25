@@ -68,12 +68,24 @@ async function checkStudioScroll(page: Page) {
   await track.evaluate((element) =>
     element.scrollIntoView({ block: 'center', behavior: 'instant' }),
   );
-  await page.locator('.studio-progress').waitFor({ state: 'attached' });
+  const progress = page.locator('.studio-progress');
+  await progress.waitFor({ state: 'attached' });
   const appearance = await track.evaluate((element) => {
     const { opacity, clipPath } = getComputedStyle(element);
     return { opacity, clipPath };
   });
   assert.deepEqual(appearance, { opacity: '1', clipPath: 'none' });
+  const copy = await page
+    .locator('.manifesto > *')
+    .evaluateAll((elements) => elements.map((element) => getComputedStyle(element).opacity));
+  assert.ok(copy.length && copy.every((opacity) => opacity === '1'), 'Studio copy stays visible');
+
+  await track.hover();
+  await page.mouse.wheel(2, 60);
+  const studio = page.getByRole('figure', { name: 'About us' });
+  await studio.getByRole('heading', { name: 'The print archive' }).waitFor({ timeout: 8000 });
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await progress.waitFor({ state: 'detached' });
   await page.emulateMedia({ reducedMotion: 'reduce' });
 }
 
@@ -176,14 +188,14 @@ try {
   await checkStudioScroll(page);
   const studio = page.getByRole('figure', { name: 'About us' });
   assert.equal(await studio.getByRole('button', { name: 'Pause slideshow' }).count(), 0);
-  await studio.getByRole('heading', { name: 'At the design table' }).waitFor();
+  await studio.getByRole('heading', { name: 'The print archive' }).waitFor();
   const next = studio.getByRole('button', { name: 'Next photo' });
   await next.click();
-  await studio.getByRole('heading', { name: 'The print archive' }).waitFor();
-  await next.press('ArrowLeft');
   await studio.getByRole('heading', { name: 'At the design table' }).waitFor();
-  await studio.getByRole('button', { name: 'Previous photo' }).click();
+  await next.press('ArrowLeft');
   await studio.getByRole('heading', { name: 'The print archive' }).waitFor();
+  await studio.getByRole('button', { name: 'Previous photo' }).click();
+  await studio.getByRole('heading', { name: 'At the design table' }).waitFor();
   await page.getByRole('button', { name: /The finished scarf/ }).click();
   await page.getByRole('heading', { name: 'The finished scarf' }).waitFor();
   await page.getByText('Once the scarf is tied', { exact: false }).waitFor();

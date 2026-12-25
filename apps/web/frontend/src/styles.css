@@ -1564,26 +1564,12 @@ footer:has(.footer-art) {
     width: 100%;
     background: var(--bronze);
     transform-origin: left;
-    animation: studio-progress 8s linear both;
+    animation: studio-progress 4s linear both;
   }
   @keyframes studio-progress {
     from {
       transform: scaleX(0);
     }
-  }
-  @media (hover: hover) {
-    .studio-track:hover + .studio-progress {
-      animation-play-state: paused;
-    }
-  }
-  .atelier-story:has(.studio[data-visible="true"]) .manifesto > * {
-    animation: reveal 0.75s ease-out backwards;
-  }
-  .atelier-story:has(.studio[data-visible="true"]) .manifesto h2 {
-    animation-delay: 0.12s;
-  }
-  .atelier-story:has(.studio[data-visible="true"]) .manifesto-copy {
-    animation-delay: 0.24s;
   }
   .studio-caption {
     animation: reveal 0.6s ease-out;
