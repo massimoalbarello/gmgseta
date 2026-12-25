@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type KeyboardEvent, useRef, useState } from 'react';
 import { copy, type Language } from '../../shared/content';
 import type { Picture } from '../../shared/homepage';
 import { photoUrl } from '../../shared/photos';
@@ -6,23 +6,87 @@ import { groupPictures } from './scarves';
 
 type Props = { language: Language; pictures: Picture[] };
 export function Studio({ language, pictures }: Props) {
-  if (!pictures.length) {
+  const track = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(0);
+  const selected = pictures[index] ?? pictures[0];
+  const count = pictures.length;
+  const c = copy[language];
+  if (!selected) {
     return null;
   }
+
+  function step(direction: number) {
+    const strip = track.current;
+    if (!strip) {
+      return;
+    }
+    const next = (index + direction + count) % count;
+    strip.scrollTo({
+      left: next * strip.clientWidth,
+      behavior: Math.abs(next - index) > 1 ? 'instant' : 'auto',
+    });
+  }
+
+  function navigate(event: KeyboardEvent<HTMLButtonElement>) {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      step(event.key === 'ArrowLeft' ? -1 : 1);
+    }
+  }
+
   return (
-    <div className="studio">
-      {pictures.map((p) => (
-        <figure key={p.photo}>
-          <div className="portrait" data-photo={p.photo}>
-            <img loading="lazy" src={photoUrl(p.photo)} alt={p.title[language]} />
+    <figure className="studio" aria-label={c.navCraft}>
+      <div
+        className="studio-track"
+        ref={track}
+        onScroll={({ currentTarget }) => {
+          const { scrollLeft, clientWidth } = currentTarget;
+          if (clientWidth) {
+            setIndex(Math.max(0, Math.min(count - 1, Math.round(scrollLeft / clientWidth))));
+          }
+        }}
+      >
+        {pictures.map((p) => (
+          <img
+            key={p.photo}
+            data-photo={p.photo}
+            loading="lazy"
+            src={photoUrl(p.photo)}
+            alt={p.title[language]}
+            aria-hidden={selected !== p}
+          />
+        ))}
+      </div>
+      <figcaption>
+        {count > 1 && (
+          <div className="studio-controls">
+            <button
+              type="button"
+              aria-label={c.previousPhoto}
+              onClick={() => step(-1)}
+              onKeyDown={navigate}
+            >
+              ←
+            </button>
+            <span>
+              {index + 1} / {count}
+            </span>
+            <button
+              type="button"
+              aria-label={c.nextPhoto}
+              onClick={() => step(1)}
+              onKeyDown={navigate}
+            >
+              →
+            </button>
           </div>
-          <figcaption>
-            <h3>{p.title[language]}</h3>
-            <p>{p.text[language]}</p>
-          </figcaption>
-        </figure>
-      ))}
-    </div>
+        )}
+        <div aria-live="polite" aria-atomic="true">
+          <h3>{selected.title[language]}</h3>
+          <p>{selected.text[language]}</p>
+        </div>
+      </figcaption>
+    </figure>
   );
 }
 

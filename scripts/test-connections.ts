@@ -337,7 +337,7 @@ async function checkPublishing({
   assert.equal(await illustration.count(), 0);
   await page.getByRole('tab', { name: /Silk waves/ }).click();
   await page.getByRole('tabpanel').getByText('Como silk').waitFor();
-  await update({ 'homepage-craft': { role: 'studio' } });
+  await update({ 'homepage-craft': { role: 'studio', order: '1' } });
   await page.reload();
   await page.locator('.studio').getByText('Silk waves').waitFor();
   const placeDetail = (fields: object | null) =>

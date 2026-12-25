@@ -121,7 +121,15 @@ try {
   await page.getByRole('tabpanel').getByText('Two sides, two colourways.').waitFor();
   await page.getByRole('heading', { name: 'Personalized Scarves' }).waitFor();
   await page.getByText('Planning a wedding', { exact: false }).waitFor();
-  await page.getByRole('heading', { name: 'The print archive' }).waitFor();
+  const studio = page.getByRole('figure', { name: 'About us' });
+  await studio.getByRole('heading', { name: 'At the design table' }).waitFor();
+  const next = studio.getByRole('button', { name: 'Next photo' });
+  await next.click();
+  await studio.getByRole('heading', { name: 'The print archive' }).waitFor();
+  await next.press('ArrowLeft');
+  await studio.getByRole('heading', { name: 'At the design table' }).waitFor();
+  await studio.getByRole('button', { name: 'Previous photo' }).click();
+  await studio.getByRole('heading', { name: 'The print archive' }).waitFor();
   await page.getByRole('button', { name: /The finished scarf/ }).click();
   await page.getByRole('heading', { name: 'The finished scarf' }).waitFor();
   await page.getByText('Once the scarf is tied', { exact: false }).waitFor();
