@@ -5,7 +5,8 @@ import { details, photoUrl } from '../../shared/photos';
 
 function craftPicture({ picture, language }: { picture: Picture; language: Language }) {
   const c = copy[language];
-  const original = details.find((item) => item.photo === picture.photo);
+  // Published details use their Context Use titles and open at the full image.
+  const original = picture.role ? undefined : details.find((item) => item.photo === picture.photo);
   const title = picture.title[language];
   return {
     id: picture.photo,
