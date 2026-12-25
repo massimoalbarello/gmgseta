@@ -241,7 +241,21 @@ try {
   await checkPublicPage(page);
   await page.getByRole('navigation').getByRole('link', { name: 'Per le aziende' }).click();
   await page.waitForURL(/#su-misura$/);
-  await page.getByRole('heading', { name: 'Accessori personalizzati' }).waitFor();
+  const production = page.getByRole('heading', {
+    level: 2,
+    name: 'Produzione per i brand di moda',
+  });
+  const accessories = page.getByRole('heading', { level: 3, name: 'Accessori personalizzati' });
+  const fontSize = (heading: Element) => Number.parseFloat(getComputedStyle(heading).fontSize);
+  const minimumHeadingRatio = 1.4;
+  assert.ok(
+    (await production.evaluate(fontSize)) >=
+      minimumHeadingRatio * (await accessories.evaluate(fontSize)),
+    'The production heading stays clearly larger than the accessories subheading on phones',
+  );
+  const contact = await page.locator('#su-misura a[href^="mailto:"]').boundingBox();
+  const subheading = await accessories.boundingBox();
+  assert.ok(contact && subheading && contact.y + contact.height < subheading.y);
   for (const email of ['stylist', 'miriam', 'info']) {
     const address = `${email}@gmgseta.com`;
     assert.equal(

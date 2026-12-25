@@ -462,16 +462,18 @@ html:has(.cover-view[open]) {
 .boutique .text-link {
   margin-top: 28px;
 }
-.bespoke:not(:has(.project)) .bespoke-copy {
-  grid-column: 1 / -1;
-  justify-self: center;
-  text-align: center;
-}
-.bespoke:not(:has(.project)) .bespoke-copy .eyebrow {
-  justify-content: center;
-}
-.bespoke:not(:has(.project)) .bespoke-copy .eyebrow::before {
-  display: none;
+@media (width > 760px) {
+  .bespoke:not(:has(.project)) .bespoke-copy {
+    grid-column: 1 / -1;
+    justify-self: center;
+    text-align: center;
+  }
+  .bespoke:not(:has(.project)) .bespoke-copy .eyebrow {
+    justify-content: center;
+  }
+  .bespoke:not(:has(.project)) .bespoke-copy .eyebrow::before {
+    display: none;
+  }
 }
 .project {
   grid-column: 1;
@@ -1249,7 +1251,8 @@ footer {
   .hero-actions .text-link {
     gap: 8px;
   }
-  h2 {
+  h2,
+  .bespoke-heading h2 {
     font-size: clamp(38px, 10.2vw, 56px);
   }
   .eyebrow {
@@ -1267,11 +1270,7 @@ footer {
     grid-column: 1;
   }
   .bespoke-heading h2 {
-    font-size: clamp(26px, 7.6vw, 42px);
     margin-top: 8px;
-  }
-  .bespoke-heading br {
-    display: none;
   }
   .bespoke-message > p {
     margin-top: 12px;
@@ -1281,7 +1280,7 @@ footer {
     gap: 5px;
   }
   .project {
-    grid-row: 2;
+    grid-row: auto;
     min-height: clamp(90px, 13svh, 190px);
   }
   .studio h3 {
@@ -1296,8 +1295,11 @@ footer {
   .project-caption h3 + p {
     line-height: 1.45;
   }
+  .personalized {
+    margin-top: 16px;
+  }
   .personalized h3 {
-    font-size: 26px;
+    font-size: clamp(23px, 6.5vw, 36px);
   }
   .project-story {
     gap: 8px;
