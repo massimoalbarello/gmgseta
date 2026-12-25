@@ -13,7 +13,9 @@ export function Studio({ language, pictures }: Props) {
     <div className="studio">
       {pictures.map((p) => (
         <figure key={p.photo}>
-          <img loading="lazy" src={photoUrl(p.photo)} alt={p.title[language]} />
+          <div className="portrait" data-photo={p.photo}>
+            <img loading="lazy" src={photoUrl(p.photo)} alt={p.title[language]} />
+          </div>
           <figcaption>
             <h3>{p.title[language]}</h3>
             <p>{p.text[language]}</p>
@@ -24,44 +26,55 @@ export function Studio({ language, pictures }: Props) {
   );
 }
 
-function Project({ pictures, language }: Props) {
+function ProjectStory({ pictures, language }: Props) {
   const [index, setIndex] = useState(0);
   const selected = pictures[index]!;
   return (
-    <article className="project" aria-label={pictures[0]!.title[language]}>
-      <div className="project-steps">
+    <article className="project-story" aria-label={pictures[0]!.title[language]}>
+      <div className="project-caption">
         <p className="eyebrow">{copy[language].projectSteps}</p>
+        <div aria-live="polite">
+          <h3>{selected.title[language]}</h3>
+          <p>{selected.text[language]}</p>
+        </div>
+      </div>
+      <div className="project-steps">
         {/* biome-ignore lint/complexity/useMaxParams: map supplies the display index. */}
         {pictures.map((p, i) => (
-          <div key={p.photo}>
-            {pictures.length > 1 ? (
-              <button type="button" aria-pressed={i === index} onClick={() => setIndex(i)}>
-                <span>{String(i + 1).padStart(2, '0')}</span>
-                {p.title[language]}
-              </button>
-            ) : (
-              <h3>{p.title[language]}</h3>
-            )}
-            {index === i && <p className="step-copy">{p.text[language]}</p>}
-          </div>
+          <button
+            type="button"
+            key={p.photo}
+            aria-pressed={i === index}
+            aria-label={p.title[language]}
+            onClick={() => setIndex(i)}
+          >
+            <span className="project-image" data-photo={p.photo}>
+              <img loading="lazy" src={photoUrl(p.photo)} alt={p.title[language]} />
+            </span>
+            <span>{String(i + 1).padStart(2, '0')}</span>
+          </button>
         ))}
-      </div>
-      <div className="project-image" aria-live="polite">
-        <img
-          key={selected.photo}
-          loading="lazy"
-          src={photoUrl(selected.photo)}
-          alt={selected.title[language]}
-        />
       </div>
     </article>
   );
 }
 
 export function Projects({ pictures, language }: Props) {
-  return groupPictures(pictures).map((group) => (
-    <Project key={group.cover.photo} pictures={group.pictures} language={language} />
-  ));
+  return groupPictures(pictures).map(({ cover, pictures: steps }) =>
+    steps.length > 1 ? (
+      <ProjectStory key={cover.photo} pictures={steps} language={language} />
+    ) : (
+      <figure className="project" key={cover.photo}>
+        <div className="project-image">
+          <img loading="lazy" src={photoUrl(cover.photo)} alt={cover.title[language]} />
+        </div>
+        <figcaption className="project-caption">
+          <h3>{cover.title[language]}</h3>
+          <p>{cover.text[language]}</p>
+        </figcaption>
+      </figure>
+    ),
+  );
 }
 
 export function Boutique({ pictures, language }: Props) {
@@ -73,7 +86,9 @@ export function Boutique({ pictures, language }: Props) {
     <section id="boutique" className="boutique" aria-label={c.boutique}>
       {pictures.map((p) => (
         <figure key={p.photo}>
-          <img loading="lazy" src={photoUrl(p.photo)} alt={p.title[language]} />
+          <div className="portrait" data-photo={p.photo}>
+            <img loading="lazy" src={photoUrl(p.photo)} alt={p.title[language]} />
+          </div>
           <figcaption>
             <p className="eyebrow">{c.boutique} · INTRECCI</p>
             <h2>{p.title[language]}</h2>
