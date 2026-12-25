@@ -1,7 +1,7 @@
 import type { ContextUseApi } from '@context-use/context-use/client';
 import { treaty } from '@elysiajs/eden';
 import { startAuthentication, startRegistration } from '@simplewebauthn/browser';
-import { queryOptions } from '@tanstack/react-query';
+import { type QueryClient, queryOptions } from '@tanstack/react-query';
 import { minimumSetupLength } from '../../../shared/admin';
 
 const api = () => treaty<ContextUseApi>(window.location.origin).api;
@@ -22,15 +22,30 @@ export function dashboardOptions() {
       if (!(await auth({ path: 'get-session' }))) {
         return { state: 'login' } as const;
       }
+      return { state: 'connected' } as const;
+    },
+  });
+}
+
+export function checkSession({ client, status }: { client: QueryClient; status: number }) {
+  const unauthorized = 401;
+  if (status === unauthorized) {
+    client.setQueryData(dashboardOptions().queryKey, { state: 'login' });
+  }
+}
+
+export function connectionsOptions() {
+  return queryOptions({
+    queryKey: [...connectionsKey, 'clients'],
+    gcTime: 0,
+    retry: false,
+    queryFn: async ({ client }) => {
       const response = await api().mcp.clients.get();
-      const unauthorized = 401;
-      if (response.status === unauthorized) {
-        return { state: 'login' } as const;
-      }
+      checkSession({ client, status: response.status });
       if (response.error) {
         throw new Error('Could not load your clients.');
       }
-      return { state: 'connected', ...response.data } as const;
+      return response.data;
     },
   });
 }
@@ -38,9 +53,11 @@ export function dashboardOptions() {
 export function clientOptions(clientId: string) {
   return queryOptions({
     queryKey: [...connectionsKey, 'approval', clientId],
+    gcTime: 0,
     retry: false,
-    queryFn: async () => {
+    queryFn: async ({ client }) => {
       const result = await api().mcp['authorization-client'].get({ query: { clientId } });
+      checkSession({ client, status: result.status });
       if (result.error) {
         throw new Error('Unknown client. Restart the connection in your MCP client.');
       }

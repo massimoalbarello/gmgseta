@@ -9,8 +9,10 @@ import {
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { minimumSetupLength } from '../../shared/admin';
+import { AdminWorkspace } from './admin-workspace';
 import {
   clientOptions,
+  connectionsOptions,
   dashboardOptions,
   decide,
   revoke,
@@ -52,9 +54,9 @@ function Dashboard() {
           </button>
         )}
       </header>
-      <main>
-        <p className="eyebrow">GMG Seta / Context Use</p>
-        {account.isPending && <p role="status">Loading connections…</p>}
+      <main className={data?.state === 'connected' && !clientId ? 'workspace' : undefined}>
+        <p className="eyebrow">GMG Seta / Admin</p>
+        {account.isPending && <p role="status">Loading dashboard…</p>}
         {account.error && (
           <p role="alert">
             {account.error.message}{' '}
@@ -69,10 +71,7 @@ function Dashboard() {
           (clientId ? (
             <Approval query={query} clientId={clientId} />
           ) : (
-            <Connections
-              url={data.serverUrl}
-              clients={data.items.filter((item) => !item.archivedAt)}
-            />
+            <AdminWorkspace connections={<ConnectionList />} />
           ))}
       </main>
     </div>
@@ -95,7 +94,7 @@ function Login({ setup }: { setup: boolean }) {
       <p>
         {setup
           ? `Copy the full value of ADMIN_SETUP_CODE from the app’s Nibrun settings. It must contain at least ${minimumSetupLength} characters.`
-          : 'Use your passkey to manage MCP connections to the website library.'}
+          : 'Use your passkey to browse the website library and manage MCP connections.'}
       </p>
       <form
         onSubmit={(event) => {
@@ -133,6 +132,29 @@ function Login({ setup }: { setup: boolean }) {
   );
 }
 
+function ConnectionList() {
+  const clients = useQuery(connectionsOptions());
+  if (clients.isPending) {
+    return <p role="status">Loading connections…</p>;
+  }
+  if (clients.error) {
+    return (
+      <p role="alert">
+        {clients.error.message}{' '}
+        <button type="button" className="minor" onClick={() => void clients.refetch()}>
+          Retry
+        </button>
+      </p>
+    );
+  }
+  return (
+    <Connections
+      url={clients.data.serverUrl}
+      clients={clients.data.items.filter((item) => !item.archivedAt)}
+    />
+  );
+}
+
 function Connections({
   url,
   clients,
@@ -143,7 +165,7 @@ function Connections({
   const copy = useMutation({ mutationFn: () => navigator.clipboard.writeText(url) });
   return (
     <>
-      <h1>MCP connections</h1>
+      <h2>MCP connections</h2>
       <p>
         Add this server URL to your MCP client. Choose OAuth, then return here to approve access to
         the website library.
@@ -156,7 +178,7 @@ function Connections({
       </div>
       {copy.error && <p role="alert">Select and copy the URL above.</p>}
       <section>
-        <h2>Connected clients</h2>
+        <h3>Connected clients</h3>
         {!clients.length && <p>No clients connected yet.</p>}
         {clients.map((client) => (
           <Client key={client.id} client={client} />
@@ -170,7 +192,7 @@ function Client({ client }: { client: { id: string; name: string; createdAt: str
   const cache = useQueryClient();
   const archive = useMutation({
     mutationFn: revoke,
-    onSuccess: () => cache.invalidateQueries({ queryKey: dashboardOptions().queryKey }),
+    onSuccess: () => cache.invalidateQueries({ queryKey: connectionsOptions().queryKey }),
   });
   return (
     <div className="client">
