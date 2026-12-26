@@ -24,10 +24,7 @@ export function Collection({
   }
   return (
     <section id="creazioni" className="collection section" aria-labelledby="collection-title">
-      <div className="section-top">
-        <p className="eyebrow">{c.collectionEyebrow}</p>
-        <span className="section-index">{c.collectionIndex}</span>
-      </div>
+      <p className="eyebrow">{c.collectionEyebrow}</p>
       <div className="collection-intro">
         <h2 id="collection-title">
           {intro?.title ?? (

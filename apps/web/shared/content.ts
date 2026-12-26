@@ -29,7 +29,6 @@ export const copy = {
     zoomOut: 'Riduci',
     zoomIn: 'Ingrandisci',
     collectionEyebrow: 'GMG Seta  /  Disegni originali',
-    collectionIndex: 'Boutique GMG  /  Cassina Rizzardi',
     collectionTitle: ['La collezione', 'INTRECCI'],
     collectionCopy:
       'La boutique GMG è uno spazio dedicato agli accessori INTRECCI: foulard, sciarpe, bandeau e parei, espressione della creatività e della tradizione tessile comasca.',
@@ -123,7 +122,6 @@ export const copy = {
     zoomOut: 'Zoom out',
     zoomIn: 'Look closer',
     collectionEyebrow: 'GMG Seta  /  Original designs',
-    collectionIndex: 'GMG Boutique  /  Cassina Rizzardi',
     collectionTitle: ['The INTRECCI', 'collection.'],
     collectionCopy:
       'The GMG boutique is a space dedicated to INTRECCI accessories: scarves, foulards, bandeaux and pareos, expressing creativity and the textile tradition of Como.',
